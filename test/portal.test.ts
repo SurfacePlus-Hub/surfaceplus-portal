@@ -3,8 +3,8 @@ import test from "node:test";
 import { answerQuestion, type AssistantOrder } from "../lib/assistant.ts";
 import { hedgeDate } from "../lib/format.ts";
 import { mapOrders } from "../lib/map-order.ts";
-import { contactAllowed, canRevealCode, draftQuotesEnabled } from "../lib/policy.ts";
-import { assertCustomerSafe, csrfDecision } from "../lib/safety.ts";
+import { contactAllowed, canRevealCode, devCodeRevealEnabled, draftQuotesEnabled, samplePicks } from "../lib/policy.ts";
+import { assertCustomerSafe, csrfDecision, publicOrigin } from "../lib/safety.ts";
 import { describeStage } from "../lib/stages.ts";
 import { readTaskSignals, resolveStage, type OdooSignals } from "../lib/signals.ts";
 
@@ -233,14 +233,44 @@ test("cross-site writes are refused and demo sign-in closes when Odoo is connect
     db: process.env.ODOO_DB,
     mail: process.env.RESEND_API_KEY,
     flag: process.env.ENABLE_ODOO_DRAFT_QUOTES,
+    nodeEnv: process.env.NODE_ENV,
+    reveal: process.env.PORTAL_DEV_REVEAL_CODES,
+    appId: process.env.CURSOR_APP_ID,
+    publicUrl: process.env.PORTAL_PUBLIC_URL,
   };
   delete process.env.ODOO_API_KEY;
   delete process.env.ODOO_USERNAME;
   delete process.env.ODOO_DB;
   delete process.env.RESEND_API_KEY;
   delete process.env.ENABLE_ODOO_DRAFT_QUOTES;
+  delete process.env.PORTAL_DEV_REVEAL_CODES;
+  delete process.env.CURSOR_APP_ID;
+  delete process.env.PORTAL_PUBLIC_URL;
+  process.env.NODE_ENV = "production";
   assert.equal(draftQuotesEnabled(), false);
+  assert.equal(devCodeRevealEnabled(), false);
+  assert.equal(canRevealCode("maria@oakridge.example"), false);
+  assert.equal(canRevealCode("andrew@surfaceplus.net"), false);
+  assert.equal(samplePicks().length, 0);
+  assert.equal(publicOrigin(), null);
+  process.env.PORTAL_PUBLIC_URL = "https://evil.example";
+  assert.equal(publicOrigin(), "https://evil.example");
+  process.env.PORTAL_PUBLIC_URL = "http://evil.example";
+  assert.equal(publicOrigin(), null);
+  process.env.NODE_ENV = "development";
+  assert.equal(canRevealCode("maria@oakridge.example"), false);
+  process.env.PORTAL_DEV_REVEAL_CODES = "true";
   assert.equal(canRevealCode("maria@oakridge.example"), true);
+  assert.equal(samplePicks().every((pick) => pick.email.endsWith(".example")), true);
+  assert.equal(samplePicks().some((pick) => pick.email.endsWith("@surfaceplus.net")), false);
+  process.env.CURSOR_APP_ID = "app_test";
+  assert.equal(devCodeRevealEnabled(), false);
+  assert.equal(canRevealCode("maria@oakridge.example"), false);
+  delete process.env.CURSOR_APP_ID;
+  process.env.RESEND_API_KEY = "test";
+  assert.equal(canRevealCode("maria@oakridge.example"), true);
+  assert.equal(canRevealCode("andrew@surfaceplus.net"), false);
+  delete process.env.RESEND_API_KEY;
   assert.equal(
     contactAllowed({ role: "customer", email: "maria@oakridge.example", companyId: "co_oakridge", status: "active" }),
     true,
@@ -250,6 +280,7 @@ test("cross-site writes are refused and demo sign-in closes when Odoo is connect
   process.env.ODOO_DB = "test";
   assert.equal(canRevealCode("maria@oakridge.example"), false);
   assert.equal(canRevealCode("andrew@surfaceplus.net"), false);
+  assert.equal(samplePicks().length, 0);
   assert.equal(
     contactAllowed({ role: "customer", email: "maria@oakridge.example", companyId: "co_oakridge", status: "active" }),
     false,
@@ -269,4 +300,12 @@ test("cross-site writes are refused and demo sign-in closes when Odoo is connect
   else process.env.RESEND_API_KEY = previous.mail;
   if (previous.flag === undefined) delete process.env.ENABLE_ODOO_DRAFT_QUOTES;
   else process.env.ENABLE_ODOO_DRAFT_QUOTES = previous.flag;
+  if (previous.nodeEnv === undefined) delete process.env.NODE_ENV;
+  else process.env.NODE_ENV = previous.nodeEnv;
+  if (previous.reveal === undefined) delete process.env.PORTAL_DEV_REVEAL_CODES;
+  else process.env.PORTAL_DEV_REVEAL_CODES = previous.reveal;
+  if (previous.appId === undefined) delete process.env.CURSOR_APP_ID;
+  else process.env.CURSOR_APP_ID = previous.appId;
+  if (previous.publicUrl === undefined) delete process.env.PORTAL_PUBLIC_URL;
+  else process.env.PORTAL_PUBLIC_URL = previous.publicUrl;
 });

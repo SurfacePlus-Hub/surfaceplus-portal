@@ -28,8 +28,10 @@ export function LoginForm({ picks, sample }: { picks: SamplePick[]; sample: bool
       setDelivery(null);
       return;
     }
-    setDelivery(body.delivery ?? "email");
-    if (body.code) setCode(body.code);
+    const delivery = body.delivery ?? "email";
+    setDelivery(delivery);
+    if (delivery === "sample" && body.code) setCode(body.code);
+    else setCode("");
   }
 
   async function verify(event: React.FormEvent) {

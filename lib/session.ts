@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { sql } from "@/lib/db";
 import { hashEquals, randomCode, randomToken, sha256 } from "@/lib/hash";
 import { contactAllowed, normalizeEmail, odooConfigured, type AccessContact } from "@/lib/policy";
+import { ensureStaffContacts } from "@/lib/staff";
 import { csrfDecision } from "@/lib/safety";
 
 const SESSION_COOKIE = "sp_session";
@@ -60,6 +61,7 @@ function asUser(row: ContactRow): SessionUser | null {
 }
 
 export async function lookupContact(email: string): Promise<{ user: SessionUser | null; disabled: boolean }> {
+  await ensureStaffContacts();
   const rows = await sql<ContactRow>(
     "select id, email, name, role, company_id, company_name, status from contacts where email = $1",
     [normalizeEmail(email)],
@@ -186,6 +188,37 @@ export async function recordAttempt(email: string, kind: string): Promise<void> 
     normalizeEmail(email),
     kind,
   ]);
+}
+
+const AUTH_LIMITS = {
+  request: { email: 5, ip: 20, all: 80 },
+  verify: { email: 8, ip: 30, all: 120 },
+  confirm: { email: 8, ip: 20, all: 80 },
+} as const;
+
+export type AuthKind = keyof typeof AUTH_LIMITS;
+
+function callerKey(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
+  const realIp = request.headers.get("x-real-ip")?.trim() ?? "";
+  const raw = (forwarded || realIp || "unknown").slice(0, 200);
+  return `ip:${sha256(raw).slice(0, 32)}`;
+}
+
+export async function authLimited(request: Request, email: string, kind: AuthKind): Promise<boolean> {
+  const limits = AUTH_LIMITS[kind];
+  const normalized = normalizeEmail(email);
+  if (normalized && (await tooManyAttempts(normalized, kind, limits.email))) return true;
+  if (await tooManyAttempts(callerKey(request), `${kind}-ip`, limits.ip)) return true;
+  if (await tooManyAttempts("*", `${kind}-all`, limits.all)) return true;
+  return false;
+}
+
+export async function noteAuth(request: Request, email: string, kind: AuthKind): Promise<void> {
+  const normalized = normalizeEmail(email) || "-";
+  await recordAttempt(normalized, kind);
+  await recordAttempt(callerKey(request), `${kind}-ip`);
+  await recordAttempt("*", `${kind}-all`);
 }
 
 export async function issueLogin(contactId: string): Promise<{ code: string; token: string }> {

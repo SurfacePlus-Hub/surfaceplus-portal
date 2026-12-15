@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/login-form";
 import { ShopFooter } from "@/components/shell";
-import { GUIDING_LINE, PHONE_DISPLAY, PHONE_TEL, samplePicks } from "@/lib/policy";
+import { devCodeRevealEnabled, GUIDING_LINE, PHONE_DISPLAY, PHONE_TEL, samplePicks } from "@/lib/policy";
 import { getPortalContext } from "@/lib/session";
 import { usingSampleData } from "@/lib/source";
 
@@ -13,6 +13,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (context?.user.role === "staff" && !context.preview) redirect("/admin");
   if (context?.companyId) redirect("/orders");
   const sample = usingSampleData();
+  const revealCodes = devCodeRevealEnabled() && sample;
   return (
     <div className="login">
       <p className="kicker">Surface Plus</p>
@@ -20,7 +21,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <p className="lede">Sign in with the email we have on your account. We&apos;ll send a one-time code. No password.</p>
       {sample ? (
         <p className="banner">
-          Sample companies only. These are not live customer orders. Until Odoo is connected, the sign-in code appears on this screen.
+          Sample companies only. These are not live customer orders.
+          {revealCodes ? " The sign-in code appears on this screen." : ""}
         </p>
       ) : null}
       <div className="login-card">

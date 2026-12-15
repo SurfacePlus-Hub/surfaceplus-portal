@@ -176,8 +176,7 @@ insert into contacts (id, company_id, company_name, name, email, role, status) v
   ('ct_maria', 'co_oakridge', 'Oakridge Builders', 'Maria Chen', 'maria@oakridge.example', 'customer', 'active'),
   ('ct_james', 'co_oakridge', 'Oakridge Builders', 'James Alvarez', 'james@oakridge.example', 'customer', 'active'),
   ('ct_dan', 'co_sierra', 'Sierra Ridge Homes', 'Dan Okonkwo', 'dan@sierraridge.example', 'customer', 'active'),
-  ('ct_alex', 'co_capital', 'Capital City Remodel', 'Alex Nguyen', 'alex@capitalcity.example', 'customer', 'active'),
-  ('ct_andrew', null, 'Surface Plus', 'Andrew', 'andrew@surfaceplus.net', 'staff', 'active');
+  ('ct_alex', 'co_capital', 'Capital City Remodel', 'Alex Nguyen', 'alex@capitalcity.example', 'customer', 'active');
 
 insert into jobs (id, company_id, name, address, city) values
   ('job_oak_lot12', 'co_oakridge', 'Lot 12', '1840 Oakridge Dr', 'El Dorado Hills'),
