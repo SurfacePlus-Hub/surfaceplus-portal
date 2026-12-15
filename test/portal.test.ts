@@ -3,8 +3,9 @@ import test from "node:test";
 import { answerQuestion, type AssistantOrder } from "../lib/assistant.ts";
 import { hedgeDate } from "../lib/format.ts";
 import { mapOrders } from "../lib/map-order.ts";
-import { contactAllowed, canRevealCode, devCodeRevealEnabled, draftQuotesEnabled, samplePicks } from "../lib/policy.ts";
+import { contactAllowed, canRevealCode, devCodeRevealEnabled, draftQuotesEnabled, emailConfigured, samplePicks } from "../lib/policy.ts";
 import { assertCustomerSafe, csrfDecision, publicOrigin } from "../lib/safety.ts";
+import { smtpSettings } from "../lib/smtp.ts";
 import { describeStage } from "../lib/stages.ts";
 import { readTaskSignals, resolveStage, type OdooSignals } from "../lib/signals.ts";
 
@@ -222,6 +223,46 @@ test("assistant stays inside one company and will not promise a time", () => {
   assert.match(handoff.text, /reach out/i);
 });
 
+test("smtp uses Gmail defaults and stays closed until both secrets are set", () => {
+  const previous = {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_APP_PASSWORD,
+    host: process.env.SMTP_HOST,
+    port: process.env.SMTP_PORT,
+  };
+  delete process.env.SMTP_USER;
+  delete process.env.SMTP_APP_PASSWORD;
+  delete process.env.SMTP_HOST;
+  delete process.env.SMTP_PORT;
+  assert.equal(smtpSettings(), null);
+  assert.equal(emailConfigured(), false);
+  process.env.SMTP_USER = "info@surfaceplus.net";
+  assert.equal(smtpSettings(), null);
+  process.env.SMTP_APP_PASSWORD = "abcd efgh ijkl mnop";
+  const ssl = smtpSettings();
+  assert.equal(ssl?.host, "smtp.gmail.com");
+  assert.equal(ssl?.port, 465);
+  assert.equal(ssl?.secure, true);
+  assert.equal(ssl?.requireTLS, false);
+  assert.equal(ssl?.user, "info@surfaceplus.net");
+  assert.equal(ssl?.pass, "abcdefghijklmnop");
+  process.env.SMTP_PORT = "587";
+  process.env.SMTP_HOST = "smtp.example.com";
+  const starttls = smtpSettings();
+  assert.equal(starttls?.host, "smtp.example.com");
+  assert.equal(starttls?.port, 587);
+  assert.equal(starttls?.secure, false);
+  assert.equal(starttls?.requireTLS, true);
+  if (previous.user === undefined) delete process.env.SMTP_USER;
+  else process.env.SMTP_USER = previous.user;
+  if (previous.pass === undefined) delete process.env.SMTP_APP_PASSWORD;
+  else process.env.SMTP_APP_PASSWORD = previous.pass;
+  if (previous.host === undefined) delete process.env.SMTP_HOST;
+  else process.env.SMTP_HOST = previous.host;
+  if (previous.port === undefined) delete process.env.SMTP_PORT;
+  else process.env.SMTP_PORT = previous.port;
+});
+
 test("cross-site writes are refused and demo sign-in closes when Odoo is connected", () => {
   assert.equal(csrfDecision({ site: "cross-site", origin: "https://evil.example" }, "POST"), "deny");
   assert.equal(csrfDecision({ site: "same-origin", origin: "https://portal.example" }, "POST"), "allow");
@@ -231,7 +272,10 @@ test("cross-site writes are refused and demo sign-in closes when Odoo is connect
     key: process.env.ODOO_API_KEY,
     user: process.env.ODOO_USERNAME,
     db: process.env.ODOO_DB,
-    mail: process.env.RESEND_API_KEY,
+    mailUser: process.env.SMTP_USER,
+    mailPass: process.env.SMTP_APP_PASSWORD,
+    mailHost: process.env.SMTP_HOST,
+    mailPort: process.env.SMTP_PORT,
     flag: process.env.ENABLE_ODOO_DRAFT_QUOTES,
     nodeEnv: process.env.NODE_ENV,
     reveal: process.env.PORTAL_DEV_REVEAL_CODES,
@@ -241,7 +285,10 @@ test("cross-site writes are refused and demo sign-in closes when Odoo is connect
   delete process.env.ODOO_API_KEY;
   delete process.env.ODOO_USERNAME;
   delete process.env.ODOO_DB;
-  delete process.env.RESEND_API_KEY;
+  delete process.env.SMTP_USER;
+  delete process.env.SMTP_APP_PASSWORD;
+  delete process.env.SMTP_HOST;
+  delete process.env.SMTP_PORT;
   delete process.env.ENABLE_ODOO_DRAFT_QUOTES;
   delete process.env.PORTAL_DEV_REVEAL_CODES;
   delete process.env.CURSOR_APP_ID;
@@ -267,10 +314,14 @@ test("cross-site writes are refused and demo sign-in closes when Odoo is connect
   assert.equal(devCodeRevealEnabled(), false);
   assert.equal(canRevealCode("maria@oakridge.example"), false);
   delete process.env.CURSOR_APP_ID;
-  process.env.RESEND_API_KEY = "test";
+  process.env.SMTP_USER = "info@surfaceplus.net";
+  assert.equal(emailConfigured(), false);
+  process.env.SMTP_APP_PASSWORD = "abcd efgh ijkl mnop";
+  assert.equal(emailConfigured(), true);
   assert.equal(canRevealCode("maria@oakridge.example"), true);
   assert.equal(canRevealCode("andrew@surfaceplus.net"), false);
-  delete process.env.RESEND_API_KEY;
+  delete process.env.SMTP_USER;
+  delete process.env.SMTP_APP_PASSWORD;
   assert.equal(
     contactAllowed({ role: "customer", email: "maria@oakridge.example", companyId: "co_oakridge", status: "active" }),
     true,
@@ -296,8 +347,14 @@ test("cross-site writes are refused and demo sign-in closes when Odoo is connect
   else process.env.ODOO_USERNAME = previous.user;
   if (previous.db === undefined) delete process.env.ODOO_DB;
   else process.env.ODOO_DB = previous.db;
-  if (previous.mail === undefined) delete process.env.RESEND_API_KEY;
-  else process.env.RESEND_API_KEY = previous.mail;
+  if (previous.mailUser === undefined) delete process.env.SMTP_USER;
+  else process.env.SMTP_USER = previous.mailUser;
+  if (previous.mailPass === undefined) delete process.env.SMTP_APP_PASSWORD;
+  else process.env.SMTP_APP_PASSWORD = previous.mailPass;
+  if (previous.mailHost === undefined) delete process.env.SMTP_HOST;
+  else process.env.SMTP_HOST = previous.mailHost;
+  if (previous.mailPort === undefined) delete process.env.SMTP_PORT;
+  else process.env.SMTP_PORT = previous.mailPort;
   if (previous.flag === undefined) delete process.env.ENABLE_ODOO_DRAFT_QUOTES;
   else process.env.ENABLE_ODOO_DRAFT_QUOTES = previous.flag;
   if (previous.nodeEnv === undefined) delete process.env.NODE_ENV;

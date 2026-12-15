@@ -14,7 +14,9 @@ export function odooConfigured(): boolean {
 }
 
 export function emailConfigured(): boolean {
-  return Boolean(process.env.RESEND_API_KEY?.trim());
+  const user = process.env.SMTP_USER?.trim() ?? "";
+  const pass = (process.env.SMTP_APP_PASSWORD ?? "").replace(/\s+/g, "");
+  return Boolean(user && pass);
 }
 
 export function draftQuotesEnabled(): boolean {

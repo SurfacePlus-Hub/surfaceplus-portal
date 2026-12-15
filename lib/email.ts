@@ -1,5 +1,7 @@
 import "server-only";
+import nodemailer from "nodemailer";
 import { escapeHtml } from "@/lib/safety";
+import { smtpSettings } from "@/lib/smtp";
 
 export async function sendEmail(input: {
   to: string;
@@ -7,17 +9,28 @@ export async function sendEmail(input: {
   text: string;
   html: string;
 }): Promise<"sent" | "skipped" | "failed"> {
-  const key = process.env.RESEND_API_KEY?.trim();
-  if (!key) return "skipped";
-  const from = process.env.PORTAL_EMAIL_FROM?.trim() || "Surface Plus <notifications@surfaceplus.net>";
+  const smtp = smtpSettings();
+  if (!smtp) return "skipped";
+  const from = process.env.PORTAL_EMAIL_FROM?.trim() || `Surface Plus <${smtp.user}>`;
   try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-      body: JSON.stringify({ from, to: [input.to], subject: input.subject, text: input.text, html: input.html }),
-      signal: AbortSignal.timeout(8000),
+    const transport = nodemailer.createTransport({
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.secure,
+      requireTLS: smtp.requireTLS,
+      auth: { user: smtp.user, pass: smtp.pass },
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 8000,
     });
-    return response.ok ? "sent" : "failed";
+    await transport.sendMail({
+      from,
+      to: input.to,
+      subject: input.subject,
+      text: input.text,
+      html: input.html,
+    });
+    return "sent";
   } catch {
     return "failed";
   }
