@@ -98,7 +98,7 @@ function timingSentence(order: AssistantOrder): string {
   else if (/date to be confirmed/i.test(order.expectedLabel)) when = "The date isn't set yet.";
   else if (/timing is being confirmed/i.test(order.expectedLabel)) when = "Timing is being confirmed.";
   else if (order.deliveredLabel) when = `${order.deliveredLabel}.`;
-  return `${order.number} — ${when} ${order.stageLabel}. We don't promise an exact arrival time.`;
+  return `${order.number}: ${when} ${order.stageLabel}. We don't promise an exact arrival time.`;
 }
 
 function asksHidden(message: string): boolean {
@@ -130,8 +130,8 @@ function listOrders(orders: AssistantOrder[]): string {
   return orders
     .slice(0, 6)
     .map((order) => {
-      const where = order.job ? `${order.job} — ` : "";
-      return `${order.number} — ${where}${order.stageLabel}. ${order.expectedLabel}.`;
+      const where = order.job ? `${order.job}. ` : "";
+      return `${order.number}: ${where}${order.stageLabel}. ${order.expectedLabel}.`;
     })
     .join("\n");
 }
@@ -199,7 +199,7 @@ export function answerQuestion(message: string, orders: AssistantOrder[], compan
     }
     if (matches.length === 1) {
       return {
-        text: `I started a reorder from ${matches[0].number} for you to review. Change the quantities before you send it. This is not a confirmed order — Surface Plus will confirm pricing and the date.`,
+        text: `I started a reorder from ${matches[0].number} for you to review. Change the quantities before you send it. This is not a confirmed order. Surface Plus will confirm pricing and the date.`,
         handoff: false,
         reorderOrderNumber: matches[0].number,
       };
@@ -232,7 +232,7 @@ export function answerQuestion(message: string, orders: AssistantOrder[], compan
   if (wantsWhen) {
     if (namedOrder?.stage === "delivered") {
       return {
-        text: `${namedOrder.number} — ${namedOrder.deliveredLabel ?? "Delivered"}.`,
+        text: `${namedOrder.number}: ${namedOrder.deliveredLabel ?? "Delivered"}.`,
         handoff: false,
         reorderOrderNumber: null,
       };

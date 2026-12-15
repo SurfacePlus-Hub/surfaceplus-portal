@@ -48,18 +48,25 @@ export function safeHttpsUrl(value: string | null | undefined): string | null {
   }
 }
 
-export function publicOrigin(request: Request): string | null {
-  const fromEnv = process.env.PORTAL_PUBLIC_URL?.trim();
-  const candidate = fromEnv || request.headers.get("origin");
-  if (!candidate || candidate === "null") return null;
+/** Absolute portal origin from PORTAL_PUBLIC_URL only. Never from request headers. */
+export function publicOrigin(): string | null {
+  const candidate = process.env.PORTAL_PUBLIC_URL?.trim() ?? "";
+  if (!candidate) return null;
   try {
     const url = new URL(candidate);
+    if (url.username || url.password) return null;
     const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
-    if (url.protocol === "https:" || (url.protocol === "http:" && local)) return url.origin;
+    const deployed =
+      (process.env.CURSOR_APP_ID?.trim() ?? "") !== "" || process.env.NODE_ENV === "production";
+    if (deployed) {
+      if (url.protocol !== "https:") return null;
+    } else if (url.protocol !== "https:" && !(url.protocol === "http:" && local)) {
+      return null;
+    }
+    return url.origin;
   } catch {
     return null;
   }
-  return null;
 }
 
 export function clampText(value: unknown, max: number): string {

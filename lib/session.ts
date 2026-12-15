@@ -2,7 +2,9 @@ import "server-only";
 import { cookies } from "next/headers";
 import { sql } from "@/lib/db";
 import { hashEquals, randomCode, randomToken, sha256 } from "@/lib/hash";
+import { callerAddress } from "@/lib/caller";
 import { contactAllowed, normalizeEmail, odooConfigured, type AccessContact } from "@/lib/policy";
+import { ensureStaffContacts } from "@/lib/staff";
 import { csrfDecision } from "@/lib/safety";
 
 const SESSION_COOKIE = "sp_session";
@@ -60,6 +62,7 @@ function asUser(row: ContactRow): SessionUser | null {
 }
 
 export async function lookupContact(email: string): Promise<{ user: SessionUser | null; disabled: boolean }> {
+  await ensureStaffContacts();
   const rows = await sql<ContactRow>(
     "select id, email, name, role, company_id, company_name, status from contacts where email = $1",
     [normalizeEmail(email)],
@@ -171,10 +174,19 @@ export async function revokeSessions(contactId: string): Promise<void> {
   await sql("delete from sessions where contact_id = $1", [contactId]);
 }
 
+const ATTEMPT_WINDOW = "15 minutes";
+const CODE_GUESSES = 5;
+const CODES_PER_WINDOW = 5;
+
+async function pruneAuthState(): Promise<void> {
+  await sql(`delete from auth_attempts where created_at < now() - interval '${ATTEMPT_WINDOW}'`);
+  await sql("delete from login_codes where expires_at < now() - interval '1 day'");
+}
+
 export async function tooManyAttempts(email: string, kind: string, limit: number): Promise<boolean> {
   const rows = await sql<{ count: string }>(
     `select count(*)::text as count from auth_attempts
-     where email = $1 and kind = $2 and created_at > now() - interval '15 minutes'`,
+     where email = $1 and kind = $2 and created_at > now() - interval '${ATTEMPT_WINDOW}'`,
     [normalizeEmail(email), kind],
   );
   return Number(rows[0]?.count ?? 0) >= limit;
@@ -188,30 +200,76 @@ export async function recordAttempt(email: string, kind: string): Promise<void> 
   ]);
 }
 
-export async function issueLogin(contactId: string): Promise<{ code: string; token: string }> {
+const AUTH_LIMITS = {
+  request: { email: 5, ip: 20 },
+  verify: { email: 8, ip: 30 },
+  confirm: { email: 8, ip: 20 },
+  reorder: { email: 5, ip: 12 },
+  handoff: { email: 5, ip: 10 },
+} as const;
+
+export type AuthKind = keyof typeof AUTH_LIMITS;
+
+function callerKey(request: Request): string {
+  return `ip:${sha256(callerAddress(request.headers)).slice(0, 32)}`;
+}
+
+export async function authLimited(request: Request, email: string, kind: AuthKind): Promise<boolean> {
+  await pruneAuthState();
+  const limits = AUTH_LIMITS[kind];
+  const normalized = normalizeEmail(email);
+  if (normalized && (await tooManyAttempts(normalized, kind, limits.email))) return true;
+  if (await tooManyAttempts(callerKey(request), `${kind}-ip`, limits.ip)) return true;
+  return false;
+}
+
+export async function noteAuth(request: Request, email: string, kind: AuthKind): Promise<void> {
+  await pruneAuthState();
+  const normalized = normalizeEmail(email);
+  if (normalized) await recordAttempt(normalized, kind);
+  await recordAttempt(callerKey(request), `${kind}-ip`);
+}
+
+export async function issueLogin(contactId: string): Promise<{ code: string; token: string } | null> {
+  const recent = await sql<{ count: string }>(
+    `select count(*)::text as count from login_codes
+     where contact_id = $1 and created_at > now() - interval '${ATTEMPT_WINDOW}'`,
+    [contactId],
+  );
+  if (Number(recent[0]?.count ?? 0) >= CODES_PER_WINDOW) return null;
+  await sql("update login_codes set consumed_at = now() where contact_id = $1 and consumed_at is null", [contactId]);
   const code = randomCode();
   const token = randomToken();
   const expires = new Date(Date.now() + 15 * 60 * 1000).toISOString();
   await sql(
-    "insert into login_codes (id, contact_id, code_hash, token_hash, expires_at) values ($1, $2, $3, $4, $5)",
+    "insert into login_codes (id, contact_id, code_hash, token_hash, expires_at, failures) values ($1, $2, $3, $4, $5, 0)",
     [randomToken(), contactId, sha256(code), sha256(token), expires],
   );
   return { code, token };
 }
 
-export async function consumeCode(email: string, code: string): Promise<SessionUser | null> {
+export async function consumeCode(email: string, code: string): Promise<{ user: SessionUser | null; locked: boolean }> {
   const { user } = await lookupContact(email);
-  if (!user || !/^\d{6}$/.test(code)) return null;
-  const rows = await sql<{ id: string; code_hash: string }>(
-    `select id, code_hash from login_codes
+  if (!user || !/^\d{6}$/.test(code)) return { user: null, locked: false };
+  const rows = await sql<{ id: string; code_hash: string; failures: number }>(
+    `select id, code_hash, failures from login_codes
      where contact_id = $1 and consumed_at is null and expires_at > now()
-     order by created_at desc limit 5`,
+     order by created_at desc limit 1`,
     [user.contactId],
   );
-  const match = rows.find((row) => hashEquals(row.code_hash, sha256(code)));
-  if (!match) return null;
-  await sql("update login_codes set consumed_at = now() where contact_id = $1 and consumed_at is null", [user.contactId]);
-  return user;
+  const current = rows[0];
+  if (!current) return { user: null, locked: false };
+  if (hashEquals(current.code_hash, sha256(code))) {
+    await sql("update login_codes set consumed_at = now() where contact_id = $1 and consumed_at is null", [user.contactId]);
+    return { user, locked: false };
+  }
+  const failures = Number(current.failures) + 1;
+  if (failures >= CODE_GUESSES) {
+    await sql("update login_codes set failures = $2, consumed_at = now() where id = $1", [current.id, failures]);
+    return { user: null, locked: true };
+  }
+  await sql("update login_codes set failures = $2 where id = $1", [current.id, failures]);
+  return { user: null, locked: false };
 }
 
 export async function consumeToken(token: string): Promise<SessionUser | null> {

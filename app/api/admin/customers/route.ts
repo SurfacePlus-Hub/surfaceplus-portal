@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     return json({ error: "That email is already on the portal." }, 409);
   }
   if (emailConfigured()) {
-    const origin = publicOrigin(request);
+    const origin = publicOrigin();
     const where = origin ? `Sign in at ${origin} with this email.` : "Ask Surface Plus for the portal link, then sign in with this email.";
     await sendEmail({
       to: email,

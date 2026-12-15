@@ -18,12 +18,8 @@ export function Shell({
   return (
     <div className="shell">
       <header className="topbar">
-        <Link href={staff ? "/admin" : "/orders"} className="brand">
-          <span className="mark">+</span>
-          <span>
-            <strong>Surface Plus</strong>
-            <span>Builder portal</span>
-          </span>
+        <Link href={staff ? "/admin" : "/projects"} className="brand">
+          <img src="/brand/surface_plus_logo_full.png" alt="Surface Plus flooring and more" className="logo-full" />
         </Link>
         <div className="top-meta">
           <p>

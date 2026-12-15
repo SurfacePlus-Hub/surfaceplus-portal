@@ -4,13 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const CUSTOMER = [
+  ["/projects", "Projects"],
   ["/orders", "Orders"],
   ["/reorder", "Reorder"],
   ["/assistant", "Assistant"],
-  ["/account", "Account"],
 ];
 
 const STAFF = [
+  ["/admin/submissions", "Stages"],
   ["/admin", "Requests"],
   ["/admin/customers", "Customers"],
 ];

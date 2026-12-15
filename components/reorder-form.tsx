@@ -173,7 +173,7 @@ export function ReorderForm({
         <select value={jobId} onChange={(event) => setJobId(event.target.value)}>
           {jobs.map((job) => (
             <option key={job.id} value={job.id}>
-              {job.label} — {job.address}
+              {job.label}: {job.address}
             </option>
           ))}
           <option value="other">Other address</option>
@@ -209,7 +209,7 @@ export function ReorderForm({
       <div className="card stack">
         <label>
           Save these as a usual list
-          <input value={listName} onChange={(event) => setListName(event.target.value)} placeholder="Lot package — flooring" />
+          <input value={listName} onChange={(event) => setListName(event.target.value)} placeholder="Lot package, flooring" />
         </label>
         <button className="button secondary" type="button" onClick={() => void saveList()} disabled={preview}>
           Save list

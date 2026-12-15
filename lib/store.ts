@@ -114,14 +114,37 @@ export async function listUsual(companyId: string): Promise<{ id: string; name: 
   return result;
 }
 
+export const MAX_USUAL_LISTS = 20;
+export const MAX_LIST_LINES = 40;
+export const MAX_OPEN_DRAFTS = 10;
+
+function shortField(value: string | null | undefined, max: number): string {
+  return String(value ?? "").trim().slice(0, max);
+}
+
+export async function countUsual(companyId: string): Promise<number> {
+  const rows = await sql<{ count: string }>("select count(*)::text as count from usual_lists where company_id = $1", [
+    companyId,
+  ]);
+  return Number(rows[0]?.count ?? 0);
+}
+
 export async function saveUsual(companyId: string, name: string, lines: DraftLine[]): Promise<string> {
   const id = `list_${randomToken().slice(0, 12)}`;
-  await sql("insert into usual_lists (id, company_id, name) values ($1, $2, $3)", [id, companyId, name]);
-  for (const line of lines) {
+  await sql("insert into usual_lists (id, company_id, name) values ($1, $2, $3)", [id, companyId, shortField(name, 80)]);
+  for (const line of lines.slice(0, MAX_LIST_LINES)) {
     await sql(
       `insert into usual_list_lines (id, list_id, product_id, sku, description, qty, unit)
        values ($1,$2,$3,$4,$5,$6,$7)`,
-      [randomToken(), id, line.productId, line.sku, line.description, line.qty, line.unit],
+      [
+        randomToken(),
+        id,
+        line.productId,
+        shortField(line.sku, 64),
+        shortField(line.description, 240),
+        line.qty,
+        shortField(line.unit, 20),
+      ],
     );
   }
   return id;
@@ -134,18 +157,46 @@ export async function deleteUsual(companyId: string, listId: string): Promise<vo
   await sql("delete from usual_lists where id = $1 and company_id = $2", [listId, companyId]);
 }
 
+export async function countDrafts(contactId: string): Promise<number> {
+  const rows = await sql<{ count: string }>(
+    "select count(*)::text as count from reorder_drafts where contact_id = $1",
+    [contactId],
+  );
+  return Number(rows[0]?.count ?? 0);
+}
+
 export async function saveDraft(input: {
   companyId: string;
   contactId: string;
   sourceLabel: string;
   lines: DraftLine[];
-}): Promise<string> {
+}): Promise<string | null> {
+  if ((await countDrafts(input.contactId)) >= MAX_OPEN_DRAFTS) return null;
   const id = `draft_${randomToken().slice(0, 12)}`;
+  const lines = input.lines.slice(0, MAX_LIST_LINES).map((line) => ({
+    ...line,
+    sku: shortField(line.sku, 64),
+    description: shortField(line.description, 240),
+    unit: shortField(line.unit, 20),
+  }));
   await sql(
     "insert into reorder_drafts (id, company_id, contact_id, source_label, payload) values ($1,$2,$3,$4,$5)",
-    [id, input.companyId, input.contactId, input.sourceLabel, JSON.stringify(input.lines)],
+    [id, input.companyId, input.contactId, shortField(input.sourceLabel, 40), JSON.stringify(lines)],
   );
   return id;
+}
+
+export async function handoffNotice(contactId: string, question: string): Promise<"same" | "recent" | "none"> {
+  const rows = await sql<{ question: string }>(
+    `select question from handoffs
+     where contact_id = $1 and created_at > now() - interval '15 minutes'
+     order by created_at desc limit 20`,
+    [contactId],
+  );
+  if (!rows.length) return "none";
+  const needle = question.trim().slice(0, 500);
+  if (rows.some((row) => row.question.trim().slice(0, 500) === needle)) return "same";
+  return "recent";
 }
 
 export async function readDraft(companyId: string, draftId: string): Promise<{ sourceLabel: string; lines: DraftLine[] } | null> {

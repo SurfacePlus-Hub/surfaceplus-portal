@@ -2,7 +2,7 @@ import { readBody } from "@/lib/body";
 import { clampText } from "@/lib/safety";
 import { json, requireCompany } from "@/lib/session";
 import { getSource } from "@/lib/source";
-import { priceLines, saveUsual } from "@/lib/store";
+import { countUsual, MAX_LIST_LINES, MAX_USUAL_LISTS, priceLines, saveUsual } from "@/lib/store";
 
 export const runtime = "nodejs";
 
@@ -20,8 +20,14 @@ export async function POST(request: Request) {
   } catch {
     return json({ error: "Add at least one material." }, 400);
   }
+  if (incoming.length > MAX_LIST_LINES) {
+    return json({ error: "A usual list can have up to 40 materials." }, 400);
+  }
   const lines = priceLines(await getSource().searchProducts(context.companyId!, ""), incoming);
   if (!lines) return json({ error: "Use materials this company has ordered before." }, 400);
+  if ((await countUsual(context.companyId!)) >= MAX_USUAL_LISTS) {
+    return json({ error: "You can keep 20 usual lists. Delete one to add another." }, 400);
+  }
   const id = await saveUsual(context.companyId!, name, lines);
   return json({ id });
 }

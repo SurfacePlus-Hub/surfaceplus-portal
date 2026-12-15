@@ -1,6 +1,6 @@
 import { blankBody, readBody } from "@/lib/body";
 import { normalizeEmail } from "@/lib/policy";
-import { consumeCode, json, recordAttempt, rejectCrossSite, startSession, tooManyAttempts } from "@/lib/session";
+import { authLimited, consumeCode, json, noteAuth, rejectCrossSite, startSession } from "@/lib/session";
 
 export const runtime = "nodejs";
 
@@ -10,14 +10,22 @@ export async function POST(request: Request) {
   const body = await readBody(request).catch(() => blankBody());
   const email = normalizeEmail(body.email ?? "");
   const code = (body.code ?? "").trim();
-  if (await tooManyAttempts(email, "verify", 8)) {
+  if (await authLimited(request, email, "verify")) {
     return json({ error: "Too many tries. Request a new code in a few minutes." }, 429);
   }
-  const user = await consumeCode(email, code);
-  if (!user) {
-    await recordAttempt(email, "verify");
-    return json({ error: "That code didn't match or it expired." }, 401);
+  const result = await consumeCode(email, code);
+  if (!result.user) {
+    await noteAuth(request, email, "verify");
+    const error = result.locked
+      ? "That code was used up. Request a new one."
+      : "That code didn't match or it expired.";
+    return json({ error }, 401);
   }
-  await startSession(user.contactId, request);
-  return json({ ok: true, redirect: user.role === "staff" ? "/admin" : "/orders" });
+  await startSession(result.user.contactId, request);
+  const home = result.user.role === "staff"
+    ? "/admin"
+    : result.user.companyId === "imkat" || result.user.companyId === "sample-builder-b"
+      ? "/projects"
+      : "/orders";
+  return json({ ok: true, redirect: home });
 }

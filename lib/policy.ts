@@ -14,7 +14,9 @@ export function odooConfigured(): boolean {
 }
 
 export function emailConfigured(): boolean {
-  return Boolean(process.env.RESEND_API_KEY?.trim());
+  const user = process.env.SMTP_USER?.trim() ?? "";
+  const pass = (process.env.SMTP_APP_PASSWORD ?? "").replace(/\s+/g, "");
+  return Boolean(user && pass);
 }
 
 export function draftQuotesEnabled(): boolean {
@@ -29,11 +31,22 @@ export function isDemoEmail(email: string): boolean {
   return normalizeEmail(email).endsWith(".example");
 }
 
-/** On-screen codes exist only while live customer data is not connected. */
+/**
+ * On-screen codes are a local development aid. They stay off unless this
+ * process is a dev server and PORTAL_DEV_REVEAL_CODES=true. A published app
+ * sets CURSOR_APP_ID and NODE_ENV=production, so the code is never returned.
+ */
+export function devCodeRevealEnabled(): boolean {
+  if ((process.env.CURSOR_APP_ID?.trim() ?? "") !== "") return false;
+  if (process.env.NODE_ENV !== "development") return false;
+  return process.env.PORTAL_DEV_REVEAL_CODES === "true";
+}
+
 export function canRevealCode(email: string): boolean {
+  if (!devCodeRevealEnabled()) return false;
   if (odooConfigured()) return false;
-  if (!emailConfigured()) return true;
-  return isDemoEmail(email);
+  if (emailConfigured()) return isDemoEmail(email);
+  return true;
 }
 
 export type SamplePick = { email: string; label: string; detail: string };
@@ -45,16 +58,8 @@ const CUSTOMER_PICKS: SamplePick[] = [
 ];
 
 export function samplePicks(): SamplePick[] {
-  if (odooConfigured()) return [];
-  const picks = [...CUSTOMER_PICKS];
-  if (!emailConfigured()) {
-    picks.push({
-      email: STAFF_NOTIFY_EMAIL,
-      label: "Surface Plus staff",
-      detail: "Review the request queue",
-    });
-  }
-  return picks;
+  if (!devCodeRevealEnabled() || odooConfigured()) return [];
+  return CUSTOMER_PICKS.filter((pick) => isDemoEmail(pick.email));
 }
 
 export type AccessContact = {

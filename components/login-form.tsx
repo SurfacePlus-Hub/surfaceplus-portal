@@ -28,8 +28,10 @@ export function LoginForm({ picks, sample }: { picks: SamplePick[]; sample: bool
       setDelivery(null);
       return;
     }
-    setDelivery(body.delivery ?? "email");
-    if (body.code) setCode(body.code);
+    const delivery = body.delivery ?? "email";
+    setDelivery(delivery);
+    if (delivery === "sample" && body.code) setCode(body.code);
+    else setCode("");
   }
 
   async function verify(event: React.FormEvent) {
@@ -83,7 +85,7 @@ export function LoginForm({ picks, sample }: { picks: SamplePick[]; sample: bool
       ) : null}
       {delivery === "email" ? (
         <div className="ok">
-          <p>Check your email for a 6-digit code. It expires in 15 minutes.</p>
+          <p>If that email is on a Surface Plus account, we sent a code. It expires in 15 minutes.</p>
         </div>
       ) : null}
       {delivery ? (

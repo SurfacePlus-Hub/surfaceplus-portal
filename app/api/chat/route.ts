@@ -3,9 +3,9 @@ import { answerQuestion, type AssistantOrder } from "@/lib/assistant";
 import { sendEmail } from "@/lib/email";
 import { emailConfigured, STAFF_NOTIFY_EMAIL } from "@/lib/policy";
 import { clampText } from "@/lib/safety";
-import { getPortalContext, json, rejectCrossSite } from "@/lib/session";
+import { authLimited, getPortalContext, json, noteAuth, rejectCrossSite } from "@/lib/session";
 import { getSource } from "@/lib/source";
-import { createHandoff, rememberChat, saveDraft, tooManyChats } from "@/lib/store";
+import { createHandoff, handoffNotice, rememberChat, saveDraft, tooManyChats } from "@/lib/store";
 import type { PortalOrder } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -66,24 +66,30 @@ export async function POST(request: Request) {
           lastUnitPriceCents: line.unitPriceCents,
         })),
       });
-      href = `/reorder?draft=${id}`;
+      if (id) href = `/reorder?draft=${id}`;
+      else result.text += " You've reached 10 open reorder drafts, so I didn't start another.";
     }
   }
   if (result.handoff) {
-    await createHandoff({
-      companyId: context.companyId,
-      contactId: context.user.contactId,
-      contactName: context.user.name,
-      companyName: context.companyName || "Customer",
-      question: message,
-    });
-    if (emailConfigured()) {
-      await sendEmail({
-        to: STAFF_NOTIFY_EMAIL,
-        subject: `Portal question from ${context.companyName}`,
-        text: `${context.user.name} (${context.user.email}) asked:\n${message}\n\nThe assistant couldn't answer from their orders.`,
-        html: `<p>${context.user.name} asked a question the assistant couldn't answer from their orders.</p>`,
+    const notice = await handoffNotice(context.user.contactId, message);
+    const limited = await authLimited(request, context.user.contactId, "handoff");
+    if (notice !== "same" && !limited) {
+      await noteAuth(request, context.user.contactId, "handoff");
+      await createHandoff({
+        companyId: context.companyId,
+        contactId: context.user.contactId,
+        contactName: context.user.name,
+        companyName: context.companyName || "Customer",
+        question: message,
       });
+      if (notice === "none" && emailConfigured()) {
+        await sendEmail({
+          to: STAFF_NOTIFY_EMAIL,
+          subject: `Portal question from ${context.companyName}`,
+          text: `${context.user.name} (${context.user.email}) asked:\n${message}\n\nThe assistant couldn't answer from their orders.`,
+          html: `<p>${context.user.name} asked a question the assistant couldn't answer from their orders.</p>`,
+        });
+      }
     }
   }
   await rememberChat(context.user.contactId, context.companyId, "user", message);
