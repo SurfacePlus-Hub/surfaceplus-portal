@@ -1,3 +1,4 @@
+import { PayloadTooLarge, readLimitedJson } from "@/lib/body";
 import { STAFF_NOTIFY_EMAIL } from "@/lib/policy";
 import { configFor } from "@/lib/imkat-config";
 import { appPortal } from "@/lib/imkat-app";
@@ -10,7 +11,13 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const user = await requireUser(request);
   if (user instanceof Response) return user;
   const { id, stageId } = await context.params;
-  const body = (await request.json()) as { intent?: string; applicability?: string; neededBy?: string; notes?: string; draft?: StageDraft };
+  let body: { intent?: string; applicability?: string; neededBy?: string; notes?: string; draft?: StageDraft };
+  try {
+    body = (await readLimitedJson(request)) as { intent?: string; applicability?: string; neededBy?: string; notes?: string; draft?: StageDraft };
+  } catch (error) {
+    if (error instanceof PayloadTooLarge) return json({ error: "That request is too large." }, 413);
+    return json({ error: "Check the request and try again." }, 400);
+  }
   const actor = { id: user.contactId, name: user.name, role: user.role, clientId: user.companyId };
   const projects = await appPortal().listProjects(actor);
   const project = projects.find((item) => item.id === id);

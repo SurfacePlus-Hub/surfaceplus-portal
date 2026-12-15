@@ -23,7 +23,7 @@ test("calculations match the Juniper Court quantities", () => {
 
 test("section 19 stage flow, isolation, and no prices", async () => {
   const db = new PGlite();
-  const files = ["migrations/001_init.sql", "migrations/002_drop_seeded_staff.sql", "migrations/003_login_code_failures.sql", "migrations/004_stage_portal.sql", "migrations/005_stage_reviewed.sql"];
+  const files = ["migrations/001_init.sql", "migrations/002_drop_seeded_staff.sql", "migrations/003_login_code_failures.sql", "migrations/004_stage_portal.sql", "migrations/005_stage_reviewed.sql", "migrations/006_remove_seeded_office.sql"];
   for (const file of files) await db.exec(readFileSync(file, "utf8"));
   const query: Query = async (text, params = []) => (await db.query(text, params)).rows;
   const api = portal(query);
@@ -137,6 +137,11 @@ test("section 19 stage flow, isolation, and no prices", async () => {
   assert.match(pdfText, /WUIBS: wildland urban interface, first exterior pane tempered/);
 
   await assert.rejects(() => api.stages(other, projectId), /not_found/);
+  const otherProjects = await api.listProjects(other);
+  assert.equal(otherProjects.some((item) => item.id === projectId), false);
+  await assert.rejects(() => api.addMessage(other, projectId, null, "hello"), /not_found/);
+  const staffRows = await queryRows(db, "select email, role, status from contacts where email = 'office@example.test'", []);
+  assert.equal(staffRows.length, 0);
   const sampleProject = await api.createProject(other, sampleB, {
     name: "Sample Lot",
     job_number: "B-1",

@@ -90,6 +90,5 @@ on conflict (id) do nothing;
 
 insert into contacts (id, company_id, company_name, name, email, role, status) values
   ('ct_julian', 'imkat', 'IMKAT', 'Julian Example', 'julian@imkat.example', 'customer', 'active'),
-  ('ct_sampleb', 'sample-builder-b', 'Sample Builder B', 'Bailey Example', 'buyer@sampleb.example', 'customer', 'active'),
-  ('ct_office_demo', null, 'Surface Plus', 'Office Example', 'office@example.test', 'staff', 'active')
+  ('ct_sampleb', 'sample-builder-b', 'Sample Builder B', 'Bailey Example', 'buyer@sampleb.example', 'customer', 'active')
 on conflict (id) do nothing;

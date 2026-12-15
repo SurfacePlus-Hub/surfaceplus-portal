@@ -1,3 +1,4 @@
+import { PayloadTooLarge, readLimitedJson } from "@/lib/body";
 import { configFor, loadConfigs } from "@/lib/imkat-config";
 import { appPortal } from "@/lib/imkat-app";
 import { json, requireUser } from "@/lib/session";
@@ -16,7 +17,13 @@ export async function POST(request: Request) {
   const user = await requireUser(request);
   if (user instanceof Response) return user;
   if (user.role !== "customer" || !user.companyId) return json({ error: "Sign in as a builder." }, 403);
-  const body = (await request.json()) as Record<string, string>;
+  let body: Record<string, string>;
+  try {
+    body = (await readLimitedJson(request)) as Record<string, string>;
+  } catch (error) {
+    if (error instanceof PayloadTooLarge) return json({ error: "That request is too large." }, 413);
+    return json({ error: "Check the request and try again." }, 400);
+  }
   const config = await configFor(user.companyId);
   const id = await appPortal().createProject(
     { id: user.contactId, name: user.name, role: user.role, clientId: user.companyId },
