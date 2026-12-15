@@ -29,7 +29,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     );
     return json({ ok: true });
   } catch (error) {
-    const message = error instanceof Error && error.message === "not_found" ? "Not found." : "That file didn't upload. Retry.";
-    return json({ error: message }, error instanceof Error && error.message === "not_found" ? 404 : 400);
+    const code = error instanceof Error ? error.message : "";
+    if (code === "not_found") return json({ error: "Not found." }, 404);
+    if (code === "too_many") return json({ error: "This project already has 20 files. Remove one before adding another." }, 400);
+    return json({ error: "That file didn't upload. Retry." }, 400);
   }
 }

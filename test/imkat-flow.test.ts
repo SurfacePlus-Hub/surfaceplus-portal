@@ -47,6 +47,13 @@ test("section 19 stage flow, isolation, and no prices", async () => {
   await api.setApplicability(buyer, imkat, projectId, "stage3", "ordering");
   await api.saveStage(buyer, imkat, projectId, "stage3", { neededBy: "2026-08-05", notes: "Cabinet layout sent by email" });
   await api.addFile(buyer, projectId, "stage3", "", "Cabinet layout.pdf", "application/pdf", new Uint8Array([1, 2, 3]));
+  for (let index = 0; index < 19; index += 1) {
+    await api.addFile(buyer, projectId, "stage3", "", `extra-${index}.pdf`, "application/pdf", new Uint8Array([1]));
+  }
+  await assert.rejects(
+    () => api.addFile(buyer, projectId, "stage3", "", "one-too-many.pdf", "application/pdf", new Uint8Array([1])),
+    /too_many/,
+  );
   const track = (await api.stages(buyer, projectId)).find((row) => row.stage_id === "stage3");
   assert.equal(track?.status, "Not started");
   assert.equal(track?.notes, "Cabinet layout sent by email");

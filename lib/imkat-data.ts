@@ -225,6 +225,11 @@ export function portal(query: Query, notify: (input: { to: string; subject: stri
     async addFile(actor: Actor, projectId: string, stageId: string | null, rowKey: string, fileName: string, mime: string, content: Uint8Array) {
       await projectFor(actor, projectId);
       if (content.byteLength > 10 * 1024 * 1024) throw new Error("too_big");
+      const existing = await query<{ count: string }>(
+        "select count(*)::text as count from project_files where project_id = $1",
+        [projectId],
+      );
+      if (Number(existing[0]?.count ?? 0) >= 20) throw new Error("too_many");
       await query(
         "insert into project_files (id, project_id, stage_id, row_key, file_name, mime, size_bytes, content) values ($1,$2,$3,$4,$5,$6,$7,$8)",
         [randomToken(), projectId, stageId, rowKey, fileName.slice(0, 120), mime, content.byteLength, content],
