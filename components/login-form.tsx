@@ -85,7 +85,7 @@ export function LoginForm({ picks, sample }: { picks: SamplePick[]; sample: bool
       ) : null}
       {delivery === "email" ? (
         <div className="ok">
-          <p>Check your email for a 6-digit code. It expires in 15 minutes.</p>
+          <p>If that email is on a Surface Plus account, we sent a code. It expires in 15 minutes.</p>
         </div>
       ) : null}
       {delivery ? (

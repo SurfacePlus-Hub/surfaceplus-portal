@@ -191,9 +191,10 @@ export async function recordAttempt(email: string, kind: string): Promise<void> 
 }
 
 const AUTH_LIMITS = {
-  request: { email: 5, ip: 20, all: 80 },
-  verify: { email: 8, ip: 30, all: 120 },
-  confirm: { email: 8, ip: 20, all: 80 },
+  request: { email: 5, ip: 20 },
+  verify: { email: 8, ip: 30 },
+  confirm: { email: 8, ip: 20 },
+  reorder: { email: 5, ip: 12 },
 } as const;
 
 export type AuthKind = keyof typeof AUTH_LIMITS;
@@ -210,15 +211,13 @@ export async function authLimited(request: Request, email: string, kind: AuthKin
   const normalized = normalizeEmail(email);
   if (normalized && (await tooManyAttempts(normalized, kind, limits.email))) return true;
   if (await tooManyAttempts(callerKey(request), `${kind}-ip`, limits.ip)) return true;
-  if (await tooManyAttempts("*", `${kind}-all`, limits.all)) return true;
   return false;
 }
 
 export async function noteAuth(request: Request, email: string, kind: AuthKind): Promise<void> {
-  const normalized = normalizeEmail(email) || "-";
-  await recordAttempt(normalized, kind);
+  const normalized = normalizeEmail(email);
+  if (normalized) await recordAttempt(normalized, kind);
   await recordAttempt(callerKey(request), `${kind}-ip`);
-  await recordAttempt("*", `${kind}-all`);
 }
 
 export async function issueLogin(contactId: string): Promise<{ code: string; token: string }> {

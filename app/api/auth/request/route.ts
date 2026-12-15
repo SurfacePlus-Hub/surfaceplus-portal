@@ -26,26 +26,18 @@ export async function POST(request: Request) {
     return json({ error: "Sign-in is not yet configured." }, 503);
   }
   const found = await lookupContact(email);
-  if (found.disabled) {
-    return json({ error: "Portal access for this email is turned off. Call (916) 566-9090." }, 403);
-  }
-  if (!found.user) {
-    return json({ error: "That email isn't on a Surface Plus account. Call (916) 566-9090 and we'll add you." }, 404);
-  }
+  const payload: { ok: true; delivery: "sample" | "email"; code?: string } = {
+    ok: true,
+    delivery: reveal ? "sample" : "email",
+  };
+  if (!found.user) return json(payload);
   const issued = await issueLogin(found.user.contactId);
   const origin = publicOrigin();
   const link = origin ? `${origin}/login/confirm?token=${encodeURIComponent(issued.token)}` : null;
   if (emailConfigured()) {
     const message = signInMessage({ code: issued.code, link });
-    const sent = await sendEmail({ to: email, subject: "Your Surface Plus sign-in code", ...message });
-    if (!reveal && sent !== "sent") {
-      return json({ error: "We couldn't send the sign-in email. Call (916) 566-9090." }, 502);
-    }
+    await sendEmail({ to: email, subject: "Your Surface Plus sign-in code", ...message });
   }
-  const payload: { ok: true; delivery: "sample" | "email"; code?: string } = {
-    ok: true,
-    delivery: reveal ? "sample" : "email",
-  };
   if (reveal) payload.code = issued.code;
   return json(payload);
 }

@@ -5,7 +5,7 @@ import { requestMessage, sendEmail } from "@/lib/email";
 import { pacificToday } from "@/lib/format";
 import { emailConfigured, isDemoEmail, STAFF_NOTIFY_EMAIL } from "@/lib/policy";
 import { clampText } from "@/lib/safety";
-import { json, requireCompany } from "@/lib/session";
+import { authLimited, json, noteAuth, requireCompany } from "@/lib/session";
 import { getSource } from "@/lib/source";
 import { createRequest, priceLines } from "@/lib/store";
 
@@ -38,6 +38,16 @@ export async function POST(request: Request) {
   const catalog = await getSource().searchProducts(context.companyId!, "");
   const lines = priceLines(catalog, incoming);
   if (!lines) return json({ error: "Use materials this company has ordered before, with a quantity above zero." }, 400);
+  if (await authLimited(request, context.user.contactId, "reorder")) {
+    return json({ error: "Too many requests. Wait a few minutes and try again." }, 429);
+  }
+  await noteAuth(request, context.user.contactId, "reorder");
+  const recent = await sql<{ count: string }>(
+    `select count(*)::text as count from order_requests
+     where contact_id = $1 and notification_status = 'sent' and created_at > now() - interval '15 minutes'`,
+    [context.user.contactId],
+  );
+  const suppressMail = Number(recent[0]?.count ?? 0) > 0;
   const id = await createRequest({
     companyId: context.companyId!,
     companyName: context.companyName || "Customer",
@@ -50,10 +60,10 @@ export async function POST(request: Request) {
     notes,
     sourceOrderNumber: clampText(body.sourceLabel, 40) || null,
     lines,
-    notificationStatus: "pending",
+    notificationStatus: suppressMail ? "deduped" : "pending",
   });
-  let notification: "sent" | "skipped" | "failed" = "skipped";
-  if (emailConfigured()) {
+  let notification: "sent" | "skipped" | "failed" | "deduped" = suppressMail ? "deduped" : "skipped";
+  if (!suppressMail && emailConfigured()) {
     const message = requestMessage({
       company: context.companyName || "Customer",
       contact: context.user.name,
