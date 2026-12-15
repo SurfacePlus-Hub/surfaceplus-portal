@@ -35,7 +35,7 @@ Add these in the app's Secrets card. Orders stay on the fictional sample compani
 
 Use a read-only Odoo user if you have one. The portal does not create quotations unless `ENABLE_ODOO_DRAFT_QUOTES` is exactly `true`, and that switch is left unset.
 
-Sample companies use `.example` addresses only. Code requests, wrong codes, and confirm-link attempts are rate-limited per email address and per caller. There is no shared cap across everyone. A sign-in request always answers the same way, whether or not that email has an account. Reorder requests are limited per person and per caller. A second request within 15 minutes is saved, and it does not send another email.
+Sample companies use `.example` addresses only. Each email can be sent at most five codes in 15 minutes. Five wrong guesses use that code up, and a new one is required. Those limits are per email address and per caller, and the caller limit counts every address they try. Attempt rows older than the window are deleted. A sign-in request takes the same amount of time, and gives the same answer, whether or not that email has an account. Reorder requests are limited per person and per caller. A second request within 15 minutes is saved, and it does not send another email.
 
 On-screen codes exist only on a local dev server: `NODE_ENV=development` and `PORTAL_DEV_REVEAL_CODES=true`. Leave that switch unset everywhere else. A published app ignores it.
 

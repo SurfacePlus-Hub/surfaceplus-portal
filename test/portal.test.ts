@@ -4,6 +4,7 @@ import { answerQuestion, type AssistantOrder } from "../lib/assistant.ts";
 import { hedgeDate } from "../lib/format.ts";
 import { mapOrders } from "../lib/map-order.ts";
 import { contactAllowed, canRevealCode, devCodeRevealEnabled, draftQuotesEnabled, emailConfigured, samplePicks } from "../lib/policy.ts";
+import { callerAddress } from "../lib/caller.ts";
 import { assertCustomerSafe, csrfDecision, publicOrigin } from "../lib/safety.ts";
 import { smtpSettings } from "../lib/smtp.ts";
 import { describeStage } from "../lib/stages.ts";
@@ -221,6 +222,17 @@ test("assistant stays inside one company and will not promise a time", () => {
   const handoff = answerQuestion("can you change the door handing?", orders, "Oakridge Builders");
   assert.equal(handoff.handoff, true);
   assert.match(handoff.text, /reach out/i);
+});
+
+test("caller limit uses one address across emails", () => {
+  const headers = new Headers({
+    "x-real-ip": "203.0.113.8",
+    "x-forwarded-for": "198.51.100.9, 203.0.113.8",
+  });
+  assert.equal(callerAddress(headers), "203.0.113.8");
+  const forwarded = new Headers({ "x-forwarded-for": "198.51.100.9, 203.0.113.8" });
+  assert.equal(callerAddress(forwarded), "203.0.113.8");
+  assert.equal(callerAddress(new Headers()), "unknown");
 });
 
 test("smtp uses Gmail defaults and stays closed until both secrets are set", () => {

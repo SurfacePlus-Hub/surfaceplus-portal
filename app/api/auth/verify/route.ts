@@ -13,11 +13,14 @@ export async function POST(request: Request) {
   if (await authLimited(request, email, "verify")) {
     return json({ error: "Too many tries. Request a new code in a few minutes." }, 429);
   }
-  const user = await consumeCode(email, code);
-  if (!user) {
+  const result = await consumeCode(email, code);
+  if (!result.user) {
     await noteAuth(request, email, "verify");
-    return json({ error: "That code didn't match or it expired." }, 401);
+    const error = result.locked
+      ? "That code was used up. Request a new one."
+      : "That code didn't match or it expired.";
+    return json({ error }, 401);
   }
-  await startSession(user.contactId, request);
-  return json({ ok: true, redirect: user.role === "staff" ? "/admin" : "/orders" });
+  await startSession(result.user.contactId, request);
+  return json({ ok: true, redirect: result.user.role === "staff" ? "/admin" : "/orders" });
 }
