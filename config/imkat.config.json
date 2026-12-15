@@ -1,0 +1,1094 @@
+{
+  "schemaVersion": 1,
+  "client": {
+    "id": "imkat",
+    "name": "IMKAT",
+    "displayNameInPortal": "Builder portal",
+    "version": 2,
+    "note": "First client. The portal core is generic. Everything below is content for this client only."
+  },
+  "users": [
+    {
+      "role": "buyer",
+      "label": "Procurement manager",
+      "count": 1,
+      "note": "One login for now. Seed with a fictional email only."
+    }
+  ],
+  "optionLists": {
+    "sizeType": [
+      "Call Out",
+      "Rough Opening"
+    ],
+    "windowColor": [
+      "W-Out/W-In",
+      "B-Out/B-In",
+      "B-Out/W-In",
+      "Other"
+    ],
+    "hingeColor": [
+      "Black",
+      "Satin Nickel"
+    ],
+    "windowStyle": [
+      "Horizontal Sliders",
+      "Vertical Sliders",
+      "Awning",
+      "Casement",
+      "Picture Window"
+    ],
+    "windowOperation": [
+      "XO",
+      "OX",
+      "SH",
+      "Left",
+      "Right"
+    ],
+    "glassType": [
+      "Clear",
+      "Obscured"
+    ],
+    "tempered": [
+      "NONE",
+      "ALL",
+      "WUIBS"
+    ],
+    "sliderOperating": [
+      "XO",
+      "OX"
+    ],
+    "doorWidth": [
+      "1/6",
+      "1/8",
+      "2/0",
+      "2/2",
+      "2/4",
+      "2/6",
+      "2/8",
+      "3/0"
+    ],
+    "doorHeight": [
+      "6/8",
+      "8/0"
+    ],
+    "swingFour": [
+      "Left Hand In Swing",
+      "Right Hand In Swing",
+      "Left Hand Out Swing",
+      "Right Hand Out Swing"
+    ],
+    "swingHand": [
+      "Left Hand",
+      "Right Hand"
+    ],
+    "extJamb": [
+      "6 5/8\" (Standard)",
+      "4 9/16\" (Water Heater)"
+    ],
+    "intJamb": [
+      "4 9/16\"",
+      "4 3/4\"",
+      "6 9/16\"",
+      "6 3/4\""
+    ],
+    "singleDouble": [
+      "Single Door",
+      "Double Door"
+    ],
+    "extDoorStyle": [
+      "#1 3 Panel Craftsman (Standard)",
+      "#2 Water Heater Door (Standard)",
+      "#3 Full Lite Clear Glass",
+      "#4 Full Lite Mini Blinds"
+    ],
+    "interiorSizing": [
+      "Slab Size",
+      "Rough Opening"
+    ],
+    "bifoldSize": [
+      "2/0 x 6/8",
+      "2/6 x 6/8",
+      "2/8 x 6/8",
+      "3/0 x 6/8",
+      "2/0 x 8/0",
+      "2/6 x 8/0",
+      "3/0 x 8/0"
+    ],
+    "quartzColor": [
+      "Calacatta Venus [ P1 ]",
+      "Volakas White [ P2 ]",
+      "Jaxy White [ P3 ]",
+      "Ocean Ripple [ P4 ]"
+    ],
+    "kitchenSink": [
+      "MSI - SINGLE BOWL 3018",
+      "NONE (Customer Provided)"
+    ],
+    "vanitySink": [
+      "MSI - SINK 18X13",
+      "NONE (Customer Provided)"
+    ]
+  },
+  "coverageLists": {
+    "flooring": [
+      {
+        "value": "L-04 [ P1 ]",
+        "coverage": 22.09,
+        "unit": "box"
+      },
+      {
+        "value": "Natural Oak [ P2 ]",
+        "coverage": 22.44,
+        "unit": "box"
+      },
+      {
+        "value": "5003 Light Grey [ P3 ]",
+        "coverage": 20.51,
+        "unit": "box"
+      },
+      {
+        "value": "741XL-2 [ P4 ]",
+        "coverage": 22.44,
+        "unit": "box"
+      },
+      {
+        "value": "Customer provided",
+        "customerProvided": true
+      }
+    ],
+    "backsplash": [
+      {
+        "value": "Flash White 3x12 [ P1 ]",
+        "coverage": 5.81,
+        "unit": "box"
+      },
+      {
+        "value": "Maiolica White 4x10 [ P2 ]",
+        "coverage": 11.25,
+        "unit": "box"
+      },
+      {
+        "value": "Flash Lead 3x12 [ P3 ]",
+        "coverage": 5.81,
+        "unit": "box"
+      },
+      {
+        "value": "Flash Ivory 5x5 [ P4 ]",
+        "coverage": 6.91,
+        "unit": "box"
+      },
+      {
+        "value": "Customer provided",
+        "customerProvided": true
+      }
+    ],
+    "floorTile": [
+      {
+        "value": "Terranova Black 12x24 [ P1 ]",
+        "coverage": 15.5,
+        "unit": "box"
+      },
+      {
+        "value": "ROCA - PRO NUDE UNPOLISHED [ P2 ]",
+        "coverage": 18.94,
+        "unit": "box"
+      },
+      {
+        "value": "ROCA - Vesta Sand 12X24 [ P3 ]",
+        "coverage": 17.44,
+        "unit": "box"
+      },
+      {
+        "value": "Atlas Concorde - Cove Ivory 12x24 [ P4 ]",
+        "coverage": 13.56,
+        "unit": "box"
+      },
+      {
+        "value": "Customer provided",
+        "customerProvided": true
+      }
+    ],
+    "wallTile": [
+      {
+        "value": "MSI Dymo White 12x24 [ P1 ]",
+        "coverage": 16,
+        "unit": "box"
+      },
+      {
+        "value": "ROCA - PRO NUDE POLISHED [ P2 ]",
+        "coverage": 18.94,
+        "unit": "box"
+      },
+      {
+        "value": "ROCA - Downtown Blanco 12x24 [ P3 ]",
+        "coverage": 15.5,
+        "unit": "box"
+      },
+      {
+        "value": "Atlas Concorde - Cove Ivory 12x24 [ P4 ]",
+        "coverage": 13.56,
+        "unit": "box"
+      },
+      {
+        "value": "Customer provided",
+        "customerProvided": true
+      }
+    ],
+    "showerPan": [
+      {
+        "value": "PENNY ROUND - Black [ P1 ]",
+        "coverage": 1,
+        "unit": "sheet"
+      },
+      {
+        "value": "PENNY ROUND - White [ P2 ]",
+        "coverage": 1,
+        "unit": "sheet"
+      },
+      {
+        "value": "PENNY ROUND - Grey [ P3 ]",
+        "coverage": 1,
+        "unit": "sheet"
+      },
+      {
+        "value": "Cove Ivory Mosaic 2x2 [ P4 ]",
+        "coverage": 0.96,
+        "unit": "sheet"
+      },
+      {
+        "value": "Customer provided",
+        "customerProvided": true
+      }
+    ]
+  },
+  "projectFields": [
+    {
+      "key": "projectName",
+      "label": "Project name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "jobNumber",
+      "label": "Project or job number",
+      "type": "text",
+      "required": false,
+      "note": "Preserve leading zeros and punctuation."
+    },
+    {
+      "key": "installAddress",
+      "label": "Install location address",
+      "type": "text",
+      "required": true,
+      "note": "Street, city, state and ZIP."
+    },
+    {
+      "key": "warrantyName",
+      "label": "Client full name",
+      "type": "text",
+      "required": true,
+      "section": "Client warranty information"
+    },
+    {
+      "key": "warrantyPhone",
+      "label": "Phone number",
+      "type": "phone",
+      "required": true,
+      "section": "Client warranty information"
+    },
+    {
+      "key": "warrantyEmail",
+      "label": "Email address",
+      "type": "email",
+      "required": true,
+      "section": "Client warranty information"
+    }
+  ],
+  "projectAttachments": {
+    "optional": true,
+    "allowedTypes": [
+      "PDF",
+      "JPG",
+      "PNG",
+      "HEIC"
+    ],
+    "driveLink": true,
+    "perRowFiles": true
+  },
+  "stageFields": [
+    {
+      "key": "neededBy",
+      "label": "Needed by",
+      "type": "date",
+      "required": false,
+      "help": "The estimated date the material for this stage must be delivered. Each stage has its own date."
+    }
+  ],
+  "stages": [
+    {
+      "id": "stage1",
+      "number": 1,
+      "title": "Exterior windows and doors",
+      "description": "Windows, sliding doors, exterior doors",
+      "sheetTabs": [
+        "STAGE 1 - Windows",
+        "STAGE 1 - Doors"
+      ],
+      "choices": [
+        {
+          "key": "windowSizeType",
+          "label": "Window size type",
+          "type": "select",
+          "options": "sizeType",
+          "requiredWhen": "group:windows OR group:sliderDoors",
+          "help": "Call Out example 3054. Rough Opening example 36\" x 64\"."
+        },
+        {
+          "key": "windowColor",
+          "label": "Window color",
+          "type": "select",
+          "options": "windowColor",
+          "requiredWhen": "group:windows OR group:sliderDoors",
+          "otherText": {
+            "key": "windowColorOther",
+            "label": "Describe the other color",
+            "type": "text",
+            "maxLength": 60,
+            "visibleWhen": "windowColor == 'Other'",
+            "requiredWhen": "windowColor == 'Other'",
+            "help": "Shown only when Other is picked. Required in that case."
+          }
+        },
+        {
+          "key": "exteriorHingeColor",
+          "label": "Exterior door hinge color",
+          "type": "select",
+          "options": "hingeColor",
+          "requiredWhen": "group:exteriorDoors"
+        }
+      ],
+      "groups": [
+        {
+          "id": "windows",
+          "title": "Milgard windows",
+          "kind": "rows",
+          "groupRowsBy": "location",
+          "rowNumber": "generated",
+          "columns": [
+            {
+              "key": "location",
+              "label": "Location name",
+              "type": "text",
+              "required": false,
+              "note": "Blank rows group as Unassigned."
+            },
+            {
+              "key": "qty",
+              "label": "Qty",
+              "type": "int",
+              "required": true,
+              "min": 1,
+              "default": 1
+            },
+            {
+              "key": "size",
+              "label": "Size",
+              "type": "text",
+              "required": true,
+              "help": "Text. Call Out like 3054, or Rough Opening like 36\" x 64\". Never convert."
+            },
+            {
+              "key": "operatingStyle",
+              "label": "Operating style",
+              "type": "select",
+              "required": true,
+              "options": "windowStyle"
+            },
+            {
+              "key": "operation",
+              "label": "Operation",
+              "type": "select",
+              "required": true,
+              "options": "windowOperation",
+              "help": "Required on every window row. Show all five options for every operating style. No filtering, no new options."
+            },
+            {
+              "key": "glass",
+              "label": "Glass type",
+              "type": "select",
+              "required": true,
+              "options": "glassType"
+            },
+            {
+              "key": "tempered",
+              "label": "Tempered",
+              "type": "select",
+              "required": true,
+              "options": "tempered",
+              "help": "WUIBS: wildland urban interface, first exterior pane tempered (Milgard)"
+            },
+            {
+              "key": "notes",
+              "label": "Notes",
+              "type": "text"
+            }
+          ],
+          "help": "X is the operating panel and O is fixed, viewed from outside. For casements, Left or Right is the hinge side viewed from outside."
+        },
+        {
+          "id": "sliderDoors",
+          "title": "Milgard slider doors",
+          "kind": "rows",
+          "rowNumber": "generated",
+          "columns": [
+            {
+              "key": "location",
+              "label": "Location name",
+              "type": "text"
+            },
+            {
+              "key": "qty",
+              "label": "Qty",
+              "type": "int",
+              "required": true,
+              "min": 1,
+              "default": 1
+            },
+            {
+              "key": "size",
+              "label": "Size",
+              "type": "text",
+              "required": true
+            },
+            {
+              "key": "operating",
+              "label": "Operating",
+              "type": "select",
+              "required": true,
+              "options": "sliderOperating"
+            },
+            {
+              "key": "notes",
+              "label": "Notes",
+              "type": "text"
+            }
+          ],
+          "help": "Uses the stage window size type and color."
+        },
+        {
+          "id": "exteriorDoors",
+          "title": "Exterior doors",
+          "kind": "rows",
+          "rowNumber": "generated",
+          "rowMeaning": "one opening per row",
+          "columns": [
+            {
+              "key": "width",
+              "label": "Width (individual slab)",
+              "type": "select",
+              "required": true,
+              "options": "doorWidth"
+            },
+            {
+              "key": "height",
+              "label": "Height",
+              "type": "select",
+              "required": true,
+              "options": "doorHeight"
+            },
+            {
+              "key": "swing",
+              "label": "Swing",
+              "type": "select",
+              "required": true,
+              "options": "swingFour",
+              "help": "Viewed from the exterior of the house."
+            },
+            {
+              "key": "jamb",
+              "label": "Jamb width",
+              "type": "select",
+              "required": true,
+              "options": "extJamb"
+            },
+            {
+              "key": "singleDouble",
+              "label": "Single or double",
+              "type": "select",
+              "required": true,
+              "options": "singleDouble"
+            },
+            {
+              "key": "doorStyle",
+              "label": "Door style",
+              "type": "select",
+              "required": true,
+              "options": "extDoorStyle",
+              "note": "Options come from the sheet's legend, not a dropdown in the sheet."
+            },
+            {
+              "key": "notes",
+              "label": "Notes",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "mode": "form"
+    },
+    {
+      "id": "stage2",
+      "number": 2,
+      "title": "Interior finishes and doors",
+      "description": "Interior doors, flooring, tile, trim, closet hardware",
+      "sheetTabs": [
+        "STAGE 2 - Interior Doors",
+        "STAGE 2 - Finish Material"
+      ],
+      "choices": [
+        {
+          "key": "interiorHingeColor",
+          "label": "Interior door hinge color",
+          "type": "select",
+          "options": "hingeColor",
+          "requiredWhen": "group:fireDoors OR group:swingDoors"
+        },
+        {
+          "key": "interiorSizing",
+          "label": "Interior door sizing",
+          "type": "select",
+          "options": "interiorSizing",
+          "requiredWhen": "any interior door group",
+          "help": "Slab Size or Rough Opening. Do not infer a slab deduction."
+        }
+      ],
+      "groups": [
+        {
+          "id": "fireDoors",
+          "title": "Fire doors",
+          "kind": "rows",
+          "rowNumber": "generated",
+          "rowMeaning": "one opening per row",
+          "columns": [
+            {
+              "key": "width",
+              "label": "Width",
+              "type": "select",
+              "required": true,
+              "options": "doorWidth"
+            },
+            {
+              "key": "height",
+              "label": "Height",
+              "type": "select",
+              "required": true,
+              "options": "doorHeight"
+            },
+            {
+              "key": "swing",
+              "label": "Swing",
+              "type": "select",
+              "required": true,
+              "options": "swingFour"
+            },
+            {
+              "key": "jamb",
+              "label": "Jamb width",
+              "type": "select",
+              "required": true,
+              "options": "intJamb"
+            },
+            {
+              "key": "notes",
+              "label": "Notes",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "id": "swingDoors",
+          "title": "Swing doors",
+          "kind": "rows",
+          "rowNumber": "generated",
+          "rowMeaning": "one opening per row",
+          "columns": [
+            {
+              "key": "width",
+              "label": "Width",
+              "type": "select",
+              "required": true,
+              "options": "doorWidth"
+            },
+            {
+              "key": "height",
+              "label": "Height",
+              "type": "select",
+              "required": true,
+              "options": "doorHeight"
+            },
+            {
+              "key": "swing",
+              "label": "Swing",
+              "type": "select",
+              "required": true,
+              "options": "swingHand"
+            },
+            {
+              "key": "jamb",
+              "label": "Jamb width",
+              "type": "select",
+              "required": true,
+              "options": "intJamb"
+            },
+            {
+              "key": "notes",
+              "label": "Notes",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "id": "bypassDoors",
+          "title": "Bypass closet doors",
+          "kind": "rows",
+          "rowNumber": "generated",
+          "help": "1. Pick door slab size. 2. Pick quantity, how many slabs are needed.",
+          "columns": [
+            {
+              "key": "slabWidth",
+              "label": "Slab width",
+              "type": "select",
+              "required": true,
+              "options": "doorWidth"
+            },
+            {
+              "key": "height",
+              "label": "Height",
+              "type": "select",
+              "required": true,
+              "options": "doorHeight"
+            },
+            {
+              "key": "qty",
+              "label": "Qty (slabs)",
+              "type": "int",
+              "required": true,
+              "min": 1
+            },
+            {
+              "key": "notes",
+              "label": "Notes",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "id": "bifoldDoors",
+          "title": "Bi-fold doors",
+          "kind": "rows",
+          "rowNumber": "generated",
+          "columns": [
+            {
+              "key": "size",
+              "label": "Size",
+              "type": "select",
+              "required": true,
+              "options": "bifoldSize"
+            },
+            {
+              "key": "qty",
+              "label": "Qty (door units)",
+              "type": "int",
+              "required": true,
+              "min": 1
+            },
+            {
+              "key": "notes",
+              "label": "Notes",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "id": "flooringTile",
+          "title": "Flooring and tile",
+          "kind": "fixedRows",
+          "columns": [
+            {
+              "key": "selection",
+              "label": "Selection",
+              "type": "select",
+              "coverageSelect": true
+            },
+            {
+              "key": "sqft",
+              "label": "Sq ft needed",
+              "type": "decimal",
+              "min": 0
+            },
+            {
+              "key": "orderQty",
+              "label": "Order quantity",
+              "type": "calculated",
+              "readOnly": true
+            },
+            {
+              "key": "notes",
+              "label": "Notes",
+              "type": "text"
+            }
+          ],
+          "rows": [
+            {
+              "label": "Flooring",
+              "code": "",
+              "coverageList": "flooring",
+              "unit": "box"
+            },
+            {
+              "label": "Kitchen backsplash tile",
+              "code": "",
+              "coverageList": "backsplash",
+              "unit": "box"
+            },
+            {
+              "label": "Bathroom floor tile",
+              "code": "",
+              "coverageList": "floorTile",
+              "unit": "box"
+            },
+            {
+              "label": "Bathroom wall tile",
+              "code": "",
+              "coverageList": "wallTile",
+              "unit": "box"
+            },
+            {
+              "label": "Shower pan tile",
+              "code": "",
+              "coverageList": "showerPan",
+              "unit": "sheet",
+              "help": "Ordered per sheet, not per box."
+            }
+          ],
+          "calc": {
+            "type": "ceilDivide",
+            "numerator": "sqft",
+            "divisor": "selection.coverage",
+            "output": "orderQty",
+            "skipWhen": [
+              "selection.customerProvided",
+              "sqft empty or 0"
+            ]
+          },
+          "help": "A blank area stays out of the order. Customer provided keeps the sq ft on the record but excludes it from quantities and the Odoo copy."
+        },
+        {
+          "id": "underlaymentPad",
+          "title": "2mm underlayment pad (for 5003 only)",
+          "kind": "fixedRows",
+          "visibleWhen": "flooringTile.Flooring.selection == '5003 Light Grey [ P3 ]'",
+          "columns": [
+            {
+              "key": "sqft",
+              "label": "Sq ft needed",
+              "type": "decimal",
+              "min": 0,
+              "pendingDecision": "Suggest the flooring sq ft as a starting value"
+            },
+            {
+              "key": "orderQty",
+              "label": "Rolls",
+              "type": "calculated",
+              "readOnly": true
+            },
+            {
+              "key": "notes",
+              "label": "Notes",
+              "type": "text"
+            }
+          ],
+          "rows": [
+            {
+              "label": "2mm underlayment pad",
+              "code": "",
+              "unit": "roll",
+              "coverage": 200
+            }
+          ],
+          "calc": {
+            "type": "ceilDivide",
+            "numerator": "sqft",
+            "divisor": 200,
+            "output": "orderQty"
+          },
+          "help": "200 sq ft per roll. Hidden and cleared when flooring is not 5003 Light Grey [ P3 ]."
+        },
+        {
+          "id": "trimMoldings",
+          "title": "Trim and moldings",
+          "kind": "fixedRows",
+          "columns": [
+            {
+              "key": "lf",
+              "label": "LF",
+              "type": "decimal",
+              "min": 0
+            },
+            {
+              "key": "sticks",
+              "label": "Sticks",
+              "type": "calculated"
+            },
+            {
+              "key": "notes",
+              "label": "Notes",
+              "type": "text"
+            }
+          ],
+          "rows": [
+            {
+              "label": "Base 16'",
+              "code": "387mul-5",
+              "stickLength": 16,
+              "input": "lf"
+            },
+            {
+              "label": "Casing 17'",
+              "code": "122mul-SC",
+              "stickLength": 17,
+              "input": "lf"
+            },
+            {
+              "label": "Window sill 16'",
+              "code": "PR989",
+              "stickLength": 16,
+              "input": "lf"
+            },
+            {
+              "label": "3 1/2 closet jamb 16'",
+              "code": "1100LDF",
+              "stickLength": 16,
+              "input": "lf"
+            },
+            {
+              "label": "6'8\" bi-fold jamb (1.5 pair per door)",
+              "code": "4916MI6",
+              "input": "sticks",
+              "manual": true
+            },
+            {
+              "label": "8' bi-fold jamb (1.5 pair per door)",
+              "code": "4916MI8",
+              "input": "sticks",
+              "manual": true
+            }
+          ],
+          "calc": {
+            "type": "ceilDivide",
+            "numerator": "lf",
+            "divisor": "row.stickLength",
+            "output": "sticks",
+            "appliesTo": "rows with input lf"
+          },
+          "help": "Bi-fold jamb sticks are typed in by hand. No automatic conversion from pairs."
+        },
+        {
+          "id": "closetHardware",
+          "title": "Closet hardware",
+          "kind": "fixedRows",
+          "columns": [
+            {
+              "key": "lf",
+              "label": "LF",
+              "type": "decimal",
+              "min": 0
+            },
+            {
+              "key": "sticksOrQty",
+              "label": "Sticks or Qty",
+              "type": "calculated"
+            },
+            {
+              "key": "notes",
+              "label": "Notes",
+              "type": "text"
+            }
+          ],
+          "rows": [
+            {
+              "label": "16\" shelving 16'",
+              "code": "16MDF-BN",
+              "stickLength": 16,
+              "input": "lf"
+            },
+            {
+              "label": "12\" shelving 16'",
+              "code": "11MDF-BN",
+              "stickLength": 16,
+              "input": "lf"
+            },
+            {
+              "label": "3 1/2\" hookstrip 16'",
+              "code": "15FB",
+              "stickLength": 16,
+              "input": "lf"
+            },
+            {
+              "label": "1 1/2\" cleat 16'",
+              "code": "10FB",
+              "stickLength": 16,
+              "input": "lf"
+            },
+            {
+              "label": "Full round pole 16'",
+              "code": "802LVL",
+              "stickLength": 16,
+              "input": "lf"
+            },
+            {
+              "label": "Swivel end bracket",
+              "code": "#4700",
+              "input": "qty",
+              "manual": true,
+              "unit": "each"
+            },
+            {
+              "label": "Pair of plastic rosettes",
+              "code": "PR",
+              "input": "qty",
+              "manual": true,
+              "unit": "pair",
+              "help": "Count pairs. Do not double."
+            }
+          ],
+          "calc": {
+            "type": "ceilDivide",
+            "numerator": "lf",
+            "divisor": "row.stickLength",
+            "output": "sticksOrQty",
+            "appliesTo": "rows with input lf"
+          }
+        }
+      ],
+      "mode": "form"
+    },
+    {
+      "id": "stage3",
+      "number": 3,
+      "title": "Cabinets",
+      "description": "Cabinets: tracked by status only",
+      "sheetTabs": [],
+      "choices": [],
+      "groups": [],
+      "mode": "trackOnly",
+      "trackOnly": {
+        "status": true,
+        "neededBy": true,
+        "notes": true,
+        "attachments": "optional PDF files (layout and design choices)",
+        "note": "No material form. IMKAT emails Surface Plus a PDF layout and a PDF of the design choices, and all cabinet communication happens by email. The portal only tracks status, the needed-by date, notes and optional PDF attachments. David is open to ideas on how cabinets could work in the portal later."
+      }
+    },
+    {
+      "id": "stage4",
+      "number": 4,
+      "title": "Quartz and sinks",
+      "description": "Counter tops, kitchen sink, vanity sink",
+      "sheetTabs": [
+        "STAGE 4 - Quartz"
+      ],
+      "choices": [
+        {
+          "key": "quartzColor",
+          "label": "Quartz counter color",
+          "type": "select",
+          "options": "quartzColor",
+          "requiredWhen": "any quartz piece qty > 0"
+        },
+        {
+          "key": "kitchenSink",
+          "label": "Kitchen sink",
+          "type": "select",
+          "options": "kitchenSink",
+          "required": false,
+          "help": "NONE (Customer Provided) leaves it out of the order."
+        },
+        {
+          "key": "vanitySink",
+          "label": "Vanity sink",
+          "type": "select",
+          "options": "vanitySink",
+          "required": false
+        }
+      ],
+      "groups": [
+        {
+          "id": "quartzPieces",
+          "title": "Counter top pieces",
+          "kind": "fixedRows",
+          "columns": [
+            {
+              "key": "qty",
+              "label": "Qty",
+              "type": "int",
+              "min": 0,
+              "default": 0
+            }
+          ],
+          "rows": [
+            {
+              "label": "Left side finished",
+              "code": "",
+              "size": "110\" x 26\""
+            },
+            {
+              "label": "Right side finished",
+              "code": "",
+              "size": "110\" x 26\""
+            },
+            {
+              "label": "4\" back splash",
+              "code": "",
+              "size": "110\" x 4\""
+            },
+            {
+              "label": "Peninsula, 3 sides finished",
+              "code": "",
+              "size": "110\" x 36\""
+            },
+            {
+              "label": "Island, 4 sides finished",
+              "code": "",
+              "size": "110\" x 52\""
+            }
+          ],
+          "help": "Only pieces with qty above 0 go to the quote copy."
+        }
+      ],
+      "mode": "form"
+    }
+  ],
+  "statuses": [
+    "Draft",
+    "Submitted",
+    "Quote in progress",
+    "Quote sent",
+    "Approved",
+    "Ordered",
+    "Ready for pickup",
+    "Delivered"
+  ],
+  "notifications": {
+    "onSubmit": "email Surface Plus office",
+    "onStatusChange": "email the client buyer",
+    "v1Delivery": "write to an outbox page, send real email only after David approves a free sender"
+  },
+  "officeEditing": {
+    "allowed": true,
+    "scope": "Submitted stage data (form stages and track-only stages)",
+    "log": "Append only edit log: who (staff name), when (date and time), what changed (field or row, old value, new value)",
+    "buyerCanEditAfterSubmit": false,
+    "buyerCorrectionPath": "messages"
+  }
+}

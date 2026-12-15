@@ -1,19 +1,19 @@
 :root {
-  --ink: #1c2420;
-  --ink-soft: #4d5852;
-  --forest: #24382e;
-  --forest-deep: #17261f;
-  --copper: #9a4f2c;
-  --copper-dark: #7a3d22;
-  --paper: #f3efe6;
-  --card: #fffdf8;
-  --line: #e4d9c8;
-  --sage: #e7f0e8;
-  --good: #1d6b45;
-  --warn: #8a5a12;
+  --ink: #000000;
+  --ink-soft: #565656;
+  --forest: #000000;
+  --forest-deep: #000000;
+  --copper: #f7b618;
+  --copper-dark: #704b00;
+  --paper: #f6f6f5;
+  --card: #ffffff;
+  --line: #cacac6;
+  --sage: #eeeeeb;
+  --good: #196842;
+  --warn: #6d4600;
   --danger: #8c3b32;
-  --serif: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
-  --sans: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+  --serif: "Avenir Next", Arial, "Helvetica Neue", sans-serif;
+  --sans: "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
 }
 
@@ -35,11 +35,17 @@ img { max-width: 100%; }
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  align-items: flex-end;
+  align-items: center;
   padding: 18px 18px 12px;
-  background: var(--forest-deep);
-  color: #f6f1e8;
+  background: #ffffff;
+  color: #000000;
+  border-bottom: 1px solid #cacac6;
 }
+.logo-full { width: min(220px, 70vw); height: auto; background: #ffffff; }
+.chip { display: inline-block; border-radius: 999px; padding: 4px 10px; font-size: 13px; background: #eeeeeb; color: #4d4d49; }
+.chip.submitted { background: #e5f0ff; color: #1d5fab; }
+.chip.quote-sent { background: #f0eafe; color: #6840af; }
+.card.muted { opacity: 0.72; border-style: dashed; }
 .brand { display: flex; gap: 10px; align-items: center; text-decoration: none; }
 .mark {
   width: 34px; height: 34px; display: grid; place-items: center;
@@ -99,9 +105,9 @@ h2 { font-family: var(--serif); font-weight: 560; font-size: 22px; margin: 22px 
 .pill.paid { background: #e5efe6; color: var(--good); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .button, button.button {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 46px;
-  padding: 10px 14px; border-radius: 12px; border: 1px solid transparent; text-decoration: none;
-  background: var(--forest); color: #f7f3ec; font-weight: 680;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 42px;
+  padding: 10px 14px; border-radius: 8px; border: 1px solid transparent; text-decoration: none;
+  background: #f7b618; color: #000000; font-weight: 680;
 }
 .button.secondary, button.secondary { background: transparent; color: var(--forest); border-color: #c9bba8; }
 .button.copper { background: var(--copper); }

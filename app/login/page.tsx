@@ -11,12 +11,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { expired } = await searchParams;
   const context = await getPortalContext();
   if (context?.user.role === "staff" && !context.preview) redirect("/admin");
+  if (context?.companyId === "imkat" || context?.companyId === "sample-builder-b") redirect("/projects");
   if (context?.companyId) redirect("/orders");
   const sample = usingSampleData();
   const revealCodes = devCodeRevealEnabled() && sample;
   return (
     <div className="login">
-      <p className="kicker">Surface Plus</p>
+      <img src="/brand/surface_plus_logo_full.png" alt="Surface Plus flooring and more" className="logo-full" />
       <h1>Builder portal</h1>
       <p className="lede">Sign in with the email we have on your account. We&apos;ll send a one-time code. No password.</p>
       {sample ? (

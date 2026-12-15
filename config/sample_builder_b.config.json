@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "client": {
+    "id": "sample-builder-b",
+    "name": "Sample Builder B (fictional)",
+    "version": 2,
+    "note": "Fictional test client used to prove the core is config driven and tenant isolated."
+  },
+  "users": [
+    {
+      "role": "buyer",
+      "label": "Buyer",
+      "count": 1
+    }
+  ],
+  "optionLists": {
+    "flooring": [
+      "Sample Oak",
+      "Sample Gray"
+    ],
+    "doorSize": [
+      "2/6 x 6/8",
+      "2/8 x 6/8",
+      "3/0 x 6/8"
+    ]
+  },
+  "coverageLists": {
+    "flooring": [
+      {
+        "value": "Sample Oak",
+        "coverage": 20,
+        "unit": "box"
+      },
+      {
+        "value": "Sample Gray",
+        "coverage": 25,
+        "unit": "box"
+      },
+      {
+        "value": "Customer provided",
+        "customerProvided": true
+      }
+    ]
+  },
+  "projectFields": [
+    {
+      "key": "projectName",
+      "label": "Project name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "installAddress",
+      "label": "Job address",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "projectAttachments": {
+    "optional": true,
+    "allowedTypes": [
+      "PDF",
+      "JPG",
+      "PNG",
+      "HEIC"
+    ],
+    "driveLink": true,
+    "perRowFiles": true
+  },
+  "stageFields": [
+    {
+      "key": "neededBy",
+      "label": "Needed by",
+      "type": "date",
+      "required": false
+    }
+  ],
+  "stages": [
+    {
+      "id": "s1",
+      "number": 1,
+      "title": "Flooring",
+      "description": "Flooring only",
+      "choices": [],
+      "groups": [
+        {
+          "id": "flooring",
+          "title": "Flooring",
+          "kind": "fixedRows",
+          "columns": [
+            {
+              "key": "selection",
+              "label": "Selection",
+              "type": "select",
+              "coverageSelect": true
+            },
+            {
+              "key": "sqft",
+              "label": "Sq ft",
+              "type": "decimal",
+              "min": 0
+            },
+            {
+              "key": "orderQty",
+              "label": "Boxes",
+              "type": "calculated",
+              "readOnly": true
+            }
+          ],
+          "rows": [
+            {
+              "label": "Main flooring",
+              "code": "",
+              "coverageList": "flooring",
+              "unit": "box"
+            }
+          ],
+          "calc": {
+            "type": "ceilDivide",
+            "numerator": "sqft",
+            "divisor": "selection.coverage",
+            "output": "orderQty",
+            "skipWhen": [
+              "selection.customerProvided",
+              "sqft empty or 0"
+            ]
+          }
+        }
+      ],
+      "mode": "form"
+    },
+    {
+      "id": "s2",
+      "number": 2,
+      "title": "Interior doors",
+      "description": "Interior doors only",
+      "choices": [],
+      "groups": [
+        {
+          "id": "doors",
+          "title": "Interior doors",
+          "kind": "rows",
+          "rowNumber": "generated",
+          "columns": [
+            {
+              "key": "size",
+              "label": "Size",
+              "type": "select",
+              "required": true,
+              "options": "doorSize"
+            },
+            {
+              "key": "qty",
+              "label": "Qty",
+              "type": "int",
+              "required": true,
+              "min": 1,
+              "default": 1
+            },
+            {
+              "key": "notes",
+              "label": "Notes",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "mode": "form"
+    },
+    {
+      "id": "s3",
+      "number": 3,
+      "title": "Sample progress stage",
+      "description": "Fictional track-only stage",
+      "mode": "trackOnly",
+      "choices": [],
+      "groups": [],
+      "trackOnly": {
+        "status": true,
+        "neededBy": true,
+        "notes": true,
+        "attachments": "optional PDF files"
+      }
+    }
+  ],
+  "statuses": [
+    "Draft",
+    "Submitted",
+    "Quote in progress",
+    "Quote sent",
+    "Approved",
+    "Ordered",
+    "Ready for pickup",
+    "Delivered"
+  ]
+}

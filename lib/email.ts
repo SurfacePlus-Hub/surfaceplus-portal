@@ -69,7 +69,7 @@ export function requestMessage(input: {
   const rows = input.lines
     .map(
       (line) =>
-        `<li>${escapeHtml(String(line.qty))} ${escapeHtml(line.unit)} — ${escapeHtml(line.description)}</li>`,
+        `<li>${escapeHtml(String(line.qty))} ${escapeHtml(line.unit)}: ${escapeHtml(line.description)}</li>`,
     )
     .join("");
   const html = `<p><strong>${escapeHtml(input.contact)}</strong> (${escapeHtml(input.email)}) sent a reorder request for ${escapeHtml(input.company)}.</p><p>This is not a confirmed order. Confirm pricing and the date before you send a quote.</p><p>Job: ${escapeHtml(input.job)}<br>Requested date: ${escapeHtml(input.when || "not set")}<br>Method: ${escapeHtml(input.method)}</p><p>Notes: ${escapeHtml(input.notes || "none")}</p><ul>${rows}</ul>`;
