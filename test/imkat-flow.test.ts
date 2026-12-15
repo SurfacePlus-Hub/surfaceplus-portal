@@ -23,7 +23,7 @@ test("calculations match the Juniper Court quantities", () => {
 
 test("section 19 stage flow, isolation, and no prices", async () => {
   const db = new PGlite();
-  const files = ["migrations/001_init.sql", "migrations/002_drop_seeded_staff.sql", "migrations/003_login_code_failures.sql", "migrations/004_stage_portal.sql"];
+  const files = ["migrations/001_init.sql", "migrations/002_drop_seeded_staff.sql", "migrations/003_login_code_failures.sql", "migrations/004_stage_portal.sql", "migrations/005_stage_reviewed.sql"];
   for (const file of files) await db.exec(readFileSync(file, "utf8"));
   const query: Query = async (text, params = []) => (await db.query(text, params)).rows;
   const api = portal(query);
@@ -66,8 +66,13 @@ test("section 19 stage flow, isolation, and no prices", async () => {
   assert.equal((await api.stages(buyer, second)).find((row) => row.stage_id === "stage1")?.status, "Draft");
 
   await api.setApplicability(buyer, imkat, projectId, "stage1", "ordering");
+  const skippedReview = await api.submitStage(buyer, imkat, projectId, "stage1", "andrew@surfaceplus.net");
+  assert.equal(skippedReview.ok, false);
+  assert.match(skippedReview.errors.join(" "), /Review this stage/);
+  await api.markReviewed(buyer, projectId, "stage1");
   const blocked = await api.submitStage(buyer, imkat, projectId, "stage1", "andrew@surfaceplus.net");
   assert.equal(blocked.ok, false);
+  assert.match(blocked.errors.join(" "), /at least one supplied item/);
 
   const windows = [
     { location: "Kitchen", qty: 1, size: "3054", operatingStyle: "Horizontal Sliders", operation: "XO", glass: "Clear", tempered: "NONE", notes: "Over sink" },
@@ -84,6 +89,20 @@ test("section 19 stage flow, isolation, and no prices", async () => {
       fixed: {},
     },
   });
+  const missingOperation = windows.map((row, index) => (index === 0 ? { ...row, operation: "" } : row));
+  await api.saveStage(buyer, imkat, projectId, "stage1", {
+    neededBy: "2026-07-08",
+    draft: {
+      choices: { windowSizeType: "Call Out", windowColor: "W-Out/W-In", exteriorHingeColor: "Black" },
+      rows: { windows: missingOperation, sliderDoors: [], exteriorDoors: [] },
+      fixed: {},
+    },
+  });
+  await api.markReviewed(buyer, projectId, "stage1");
+  const operationBlocked = await api.submitStage(buyer, imkat, projectId, "stage1", "andrew@surfaceplus.net");
+  assert.equal(operationBlocked.ok, false);
+  assert.match(operationBlocked.errors.join(" "), /Operation/);
+
   await api.saveStage(buyer, imkat, projectId, "stage1", {
     neededBy: "2026-07-08",
     draft: {
@@ -102,6 +121,7 @@ test("section 19 stage flow, isolation, and no prices", async () => {
       fixed: {},
     },
   });
+  await api.markReviewed(buyer, projectId, "stage1");
   const submitted = await api.submitStage(buyer, imkat, projectId, "stage1", "andrew@surfaceplus.net");
   assert.equal(submitted.ok, true, submitted.errors.join(" "));
   await assert.rejects(() => api.saveStage(buyer, imkat, projectId, "stage1", { notes: "buyer edit" }), /locked/);
@@ -114,7 +134,7 @@ test("section 19 stage flow, isolation, and no prices", async () => {
   const pdf = Buffer.from(api.pdf(imkat, (await api.listProjects(buyer)).find((item) => item.id === projectId)!, "stage1", (await api.stages(office, projectId)).find((row) => row.stage_id === "stage1")!));
   const pdfText = pdf.toString("latin1");
   assert.equal(pdfText.includes("$"), false);
-  assert.equal(pdfText.includes("WUIBS") || pdfText.includes("windows"), true);
+  assert.match(pdfText, /WUIBS: wildland urban interface, first exterior pane tempered/);
 
   await assert.rejects(() => api.stages(other, projectId), /not_found/);
   const sampleProject = await api.createProject(other, sampleB, {
@@ -129,6 +149,112 @@ test("section 19 stage flow, isolation, and no prices", async () => {
   assert.equal((await api.stages(other, sampleProject)).length, sampleB.stages.length);
   assert.equal(sampleB.stages.some((stage) => stage.title.includes("Exterior windows")), false);
 
+  await api.setApplicability(buyer, imkat, projectId, "stage2", "ordering");
+  const stage2 = imkat.stages.find((stage) => stage.id === "stage2")!;
+  const fixed: Record<string, Record<string, Record<string, string | number>>> = {};
+  for (const group of stage2.groups ?? []) {
+    if (group.kind !== "fixedRows") continue;
+    fixed[group.id] = {};
+    for (const spec of group.rows ?? []) fixed[group.id][spec.label] = { lf: 0, sqft: 0, sticks: 0, qty: 0 };
+  }
+  fixed.flooringTile.Flooring = { selection: "Natural Oak [ P2 ]", sqft: 820 };
+  fixed.flooringTile["Kitchen backsplash tile"] = { selection: "Flash White 3x12 [ P1 ]", sqft: 38 };
+  fixed.flooringTile["Bathroom floor tile"] = { selection: "ROCA - Vesta Sand 12X24 [ P3 ]", sqft: 46 };
+  fixed.flooringTile["Bathroom wall tile"] = { selection: "Customer provided", sqft: 110 };
+  fixed.flooringTile["Shower pan tile"] = { selection: "PENNY ROUND - Black [ P1 ]", sqft: 12 };
+  const trim = stage2.groups?.find((group) => group.id === "trimMoldings");
+  const trimLf: Record<string, number> = { "387mul-5": 280, "122mul-SC": 240, PR989: 60, "1100LDF": 32 };
+  for (const spec of trim?.rows ?? []) {
+    if (spec.code === "4916MI6") fixed.trimMoldings[spec.label] = { sticks: 6 };
+    else if (spec.code === "4916MI8") fixed.trimMoldings[spec.label] = { sticks: 0 };
+    else if (spec.code && trimLf[spec.code] !== undefined) fixed.trimMoldings[spec.label] = { lf: trimLf[spec.code] };
+  }
+  const hardware = stage2.groups?.find((group) => group.id === "closetHardware");
+  const hardwareLf: Record<string, number> = { "16MDF-BN": 48, "11MDF-BN": 32, "15FB": 28, "10FB": 32, "802LVL": 26 };
+  for (const spec of hardware?.rows ?? []) {
+    if (spec.code === "#4700") fixed.closetHardware[spec.label] = { sticksOrQty: 4 };
+    else if (spec.code === "PR") fixed.closetHardware[spec.label] = { sticksOrQty: 2 };
+    else if (spec.code && hardwareLf[spec.code] !== undefined) fixed.closetHardware[spec.label] = { lf: hardwareLf[spec.code] };
+  }
+  const grey = await api.saveStage(buyer, imkat, projectId, "stage2", {
+    neededBy: "2026-07-22",
+    draft: {
+      choices: { interiorHingeColor: "Satin Nickel", interiorSizing: "Slab Size" },
+      rows: { fireDoors: [], swingDoors: [], bypassDoors: [], bifoldDoors: [] },
+      fixed: { ...fixed, flooringTile: { ...fixed.flooringTile, Flooring: { selection: "5003 Light Grey [ P3 ]", sqft: 820 } } },
+    },
+  });
+  assert.ok(grey.fixed.underlaymentPad);
+  const saved2 = await api.saveStage(buyer, imkat, projectId, "stage2", {
+    neededBy: "2026-07-22",
+    draft: {
+      choices: { interiorHingeColor: "Satin Nickel", interiorSizing: "Slab Size" },
+      rows: {
+        fireDoors: [{ width: "2/8", height: "6/8", swing: "Right Hand In Swing", jamb: "4 9/16\"", notes: "Garage to house" }],
+        swingDoors: [
+          { width: "2/6", height: "6/8", swing: "Left Hand", jamb: "4 9/16\"", notes: "Bedroom" },
+          { width: "2/4", height: "6/8", swing: "Right Hand", jamb: "4 9/16\"", notes: "Bathroom" },
+        ],
+        bypassDoors: [{ slabWidth: "2/0", height: "6/8", qty: 2, notes: "Hall closet" }],
+        bifoldDoors: [{ size: "2/6 x 6/8", qty: 2, notes: "Laundry" }],
+      },
+      fixed,
+    },
+  });
+  assert.equal(saved2.fixed.underlaymentPad, undefined);
+  assert.equal(saved2.fixed.flooringTile.Flooring.orderQty, 37);
+  assert.equal(saved2.fixed.flooringTile["Kitchen backsplash tile"].orderQty, 7);
+  assert.equal(saved2.fixed.flooringTile["Bathroom floor tile"].orderQty, 3);
+  assert.equal(saved2.fixed.flooringTile["Shower pan tile"].orderQty, 12);
+  assert.equal(saved2.fixed.flooringTile["Bathroom wall tile"].customerProvided, 1);
+  await api.markReviewed(buyer, projectId, "stage2");
+  const submitted2 = await api.submitStage(buyer, imkat, projectId, "stage2", "andrew@surfaceplus.net");
+  assert.equal(submitted2.ok, true, submitted2.errors.join(" "));
+  await api.addMessage(buyer, projectId, "stage2", "Please label trim by room.");
+  assert.equal((await api.stages(buyer, projectId)).find((row) => row.stage_id === "stage2")?.status, "Submitted");
+
+  await api.setApplicability(buyer, imkat, projectId, "stage4", "ordering");
+  await api.saveStage(buyer, imkat, projectId, "stage4", {
+    draft: {
+      choices: { quartzColor: "Calacatta Venus [ P1 ]", kitchenSink: "MSI - SINGLE BOWL 3018", vanitySink: "MSI - SINK 18X13" },
+      rows: {},
+      fixed: {
+        quartzPieces: {
+          "Left side finished": { qty: 1 },
+          "Right side finished": { qty: 0 },
+          "4\" back splash": { qty: 1 },
+          "Peninsula, 3 sides finished": { qty: 0 },
+          "Island, 4 sides finished": { qty: 1 },
+        },
+      },
+    },
+  });
+  const stage4 = (await api.stages(buyer, projectId)).find((row) => row.stage_id === "stage4");
+  assert.equal(stage4?.status, "Draft");
+  assert.equal(api.quartzPieces(api.parseDraft(stage4?.draft)), 3);
+  await api.saveStage(buyer, imkat, projectId, "stage4", { notes: "Still a draft" });
+
+  await api.setStatus(office, projectId, "stage3", "In progress", "julian@imkat.example");
+  await api.setStatus(office, projectId, "stage3", "Quote in progress", "julian@imkat.example");
+  assert.equal((await api.stages(buyer, projectId)).find((row) => row.stage_id === "stage3")?.status, "Quote in progress");
+  const history = await queryRows(db, "select status from stage_history where project_id = $1 and stage_id = 'stage3'", [projectId]);
+  assert.deepEqual(history.map((row) => row.status), ["In progress", "Quote in progress"]);
+
+  const third = structuredClone(sampleB);
+  third.client = { ...sampleB.client, id: "sample-builder-c", name: "Sample Builder C" };
+  const thirdBuyer = { id: "ct_samplec", name: "Casey Example", role: "customer" as const, clientId: "sample-builder-c" };
+  const thirdProject = await api.createProject(thirdBuyer, third, {
+    name: "Third Lot",
+    job_number: "C-1",
+    address: "3 Fictional Way",
+    warranty_name: "Casey Homeowner",
+    warranty_phone: "(916) 555-0199",
+    warranty_email: "casey@example.test",
+    drive_link: "",
+  });
+  assert.equal((await api.stages(thirdBuyer, thirdProject)).length, third.stages.length);
+  await assert.rejects(() => api.stages(thirdBuyer, projectId), /not_found/);
+
   await api.setStatus(office, projectId, "stage1", "Quote in progress", "julian@imkat.example");
   await api.setStatus(office, projectId, "stage1", "Quote sent", "julian@imkat.example", "S0001");
   const stage1 = (await api.stages(buyer, projectId)).find((row) => row.stage_id === "stage1");
@@ -138,5 +264,5 @@ test("section 19 stage flow, isolation, and no prices", async () => {
 });
 
 async function queryRows(db: PGlite, text: string, params: unknown[]) {
-  return (await db.query<{ actor: string; field_name: string; old_value: string; new_value: string; kind: string }>(text, params)).rows;
+  return (await db.query<Record<string, string>>(text, params)).rows;
 }

@@ -19,6 +19,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
   const stage = stageOf(config, stageId);
   const row = (await db.stages(actor, id)).find((item) => item.stage_id === stageId);
   if (!row) notFound();
+  if (user.role !== "staff") await db.markReviewed(actor, id, stageId);
   const draft = db.parseDraft(row.draft);
   return (
     <div className="stack">

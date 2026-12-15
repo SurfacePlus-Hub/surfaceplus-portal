@@ -38,6 +38,7 @@ export type StageRow = {
   odoo_quote: string;
   config_version: number;
   edited_at: string | null;
+  reviewed: boolean;
 };
 
 function parseDraft(raw: string | null | undefined): StageDraft {
@@ -60,7 +61,7 @@ export function portal(query: Query, notify: (input: { to: string; subject: stri
 
   async function stageRow(projectId: string, stageId: string): Promise<StageRow | null> {
     const rows = await query<StageRow>(
-      "select project_id, stage_id, applicability, status, needed_by, notes, draft, submission, odoo_quote, config_version, edited_at::text from project_stages where project_id = $1 and stage_id = $2",
+      "select project_id, stage_id, applicability, status, needed_by, notes, draft, submission, odoo_quote, config_version, edited_at::text, reviewed from project_stages where project_id = $1 and stage_id = $2",
       [projectId, stageId],
     );
     return rows[0] ?? null;
@@ -105,7 +106,7 @@ export function portal(query: Query, notify: (input: { to: string; subject: stri
     async stages(actor: Actor, projectId: string) {
       await projectFor(actor, projectId);
       return query<StageRow>(
-        "select project_id, stage_id, applicability, status, needed_by, notes, draft, submission, odoo_quote, config_version, edited_at::text from project_stages where project_id = $1",
+        "select project_id, stage_id, applicability, status, needed_by, notes, draft, submission, odoo_quote, config_version, edited_at::text, reviewed from project_stages where project_id = $1",
         [projectId],
       );
     },
@@ -133,10 +134,19 @@ export function portal(query: Query, notify: (input: { to: string; subject: stri
       const stage = stageOf(config, stageId);
       const draft = applyCalcs(input.draft ?? parseDraft(current.draft), stage.groups ?? [], config.coverageLists);
       await query(
-        "update project_stages set needed_by = $3, notes = $4, draft = $5 where project_id = $1 and stage_id = $2",
+        "update project_stages set needed_by = $3, notes = $4, draft = $5, reviewed = false where project_id = $1 and stage_id = $2",
         [projectId, stageId, input.neededBy ?? current.needed_by, input.notes ?? current.notes, JSON.stringify(draft)],
       );
       return draft;
+    },
+    async markReviewed(actor: Actor, projectId: string, stageId: string) {
+      await projectFor(actor, projectId);
+      const current = await stageRow(projectId, stageId);
+      if (!current || current.status !== "Draft") return;
+      await query("update project_stages set reviewed = true where project_id = $1 and stage_id = $2 and status = 'Draft'", [
+        projectId,
+        stageId,
+      ]);
     },
     async submitStage(actor: Actor, config: ClientConfig, projectId: string, stageId: string, officeEmail: string) {
       const project = await projectFor(actor, projectId);
@@ -145,6 +155,7 @@ export function portal(query: Query, notify: (input: { to: string; subject: stri
       if (current.status !== "Draft") throw new Error("locked");
       const stage = stageOf(config, stageId);
       if (isTrackOnly(stage)) throw new Error("track_only");
+      if (!current.reviewed) return { ok: false as const, errors: ["Review this stage before submitting."] };
       const draft = applyCalcs(parseDraft(current.draft), stage.groups ?? [], config.coverageLists);
       const errors = validateSubmit(config, stage, project, draft);
       if (errors.length) return { ok: false as const, errors };
@@ -242,6 +253,8 @@ export function portal(query: Query, notify: (input: { to: string; subject: stri
         ...Object.entries(draft.choices).map(([key, value]) => `${key}: ${value}`),
         ...odooLines(stage.title, draft),
       ];
+      const hasTempered = (stage.groups ?? []).some((group) => (group.columns ?? []).some((column) => column.key === "tempered"));
+      if (hasTempered) lines.push("WUIBS: wildland urban interface, first exterior pane tempered (Milgard)");
       if (row.edited_at) lines.push("Edited by Surface Plus");
       return textPdf(lines.filter((line) => !line.includes("$")));
     },
