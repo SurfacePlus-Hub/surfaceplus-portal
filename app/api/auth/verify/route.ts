@@ -22,5 +22,10 @@ export async function POST(request: Request) {
     return json({ error }, 401);
   }
   await startSession(result.user.contactId, request);
-  return json({ ok: true, redirect: result.user.role === "staff" ? "/admin" : "/orders" });
+  const home = result.user.role === "staff"
+    ? "/admin"
+    : result.user.companyId === "imkat" || result.user.companyId === "sample-builder-b"
+      ? "/projects"
+      : "/orders";
+  return json({ ok: true, redirect: home });
 }
