@@ -205,6 +205,7 @@ const AUTH_LIMITS = {
   verify: { email: 8, ip: 30 },
   confirm: { email: 8, ip: 20 },
   reorder: { email: 5, ip: 12 },
+  handoff: { email: 5, ip: 10 },
 } as const;
 
 export type AuthKind = keyof typeof AUTH_LIMITS;
